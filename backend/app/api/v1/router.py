@@ -3,6 +3,7 @@
 from fastapi import APIRouter
 
 from app.api.v1 import (
+    analytics,
     auth,
     conversations,
     criteria,
@@ -30,3 +31,4 @@ api_router.include_router(observability.router)
 api_router.include_router(evaluations.router)
 api_router.include_router(playground.router)
 api_router.include_router(datasets.router)
+api_router.include_router(analytics.router)
