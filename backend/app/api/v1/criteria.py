@@ -100,6 +100,45 @@ async def create_criteria_set(
     return CriteriaSetOut.model_validate(loaded)
 
 
+@router.patch("/{criteria_id}", response_model=CriteriaSetOut)
+async def update_draft_criteria_set(
+    criteria_id: str,
+    payload: CriteriaSetCreate,
+    ctx: TenantContext = Depends(require_roles(*CRITERIA_WRITE_ROLES)),
+    db: AsyncSession = Depends(get_db),
+) -> CriteriaSetOut:
+    """Update a draft criteria set's items/weights. Published or archived sets are immutable."""
+    org_id = ctx.require_org_id()
+    target = await _load_criteria_set(db, criteria_id, org_id)
+    if target.status != ConfigStatus.DRAFT.value:
+        raise HTTPException(
+            status_code=status.HTTP_409_CONFLICT,
+            detail="Published or archived criteria sets are immutable. Create a new version instead.",
+        )
+
+    target.description = payload.description
+    target.pass_threshold = payload.pass_threshold
+    target.items.clear()
+    await db.flush()
+
+    for idx, item in enumerate(payload.items):
+        target.items.append(
+            CriteriaItem(
+                key=item.key,
+                name=item.name,
+                description=item.description,
+                weight=item.weight,
+                pass_threshold=item.pass_threshold,
+                is_mandatory_compliance=item.is_mandatory_compliance,
+                sort_order=item.sort_order or idx,
+            )
+        )
+
+    await db.commit()
+    loaded = await _load_criteria_set(db, target.id, org_id)
+    return CriteriaSetOut.model_validate(loaded)
+
+
 @router.post("/{criteria_id}/new-version", response_model=CriteriaSetOut, status_code=status.HTTP_201_CREATED)
 async def clone_criteria_new_version(
     criteria_id: str,
