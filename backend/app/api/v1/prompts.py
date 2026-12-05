@@ -5,11 +5,13 @@ from datetime import UTC, datetime
 from fastapi import APIRouter, Depends, HTTPException, Query, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
+from app.agents.orchestrator import QAOrchestratorAgent
 from app.core.database import get_db
 from app.core.deps import TenantContext, require_roles
 from app.core.rbac import CONFIG_READ_ROLES, PROMPT_WRITE_ROLES
-from app.models.configuration import PromptVersion
+from app.models.configuration import CriteriaSet, PromptVersion
 from app.models.enums import ConfigStatus
 from app.schemas.configuration import (
     PromptTestRequest,
@@ -202,19 +204,56 @@ async def test_prompt_template(
     ctx: TenantContext = Depends(require_roles(*PROMPT_WRITE_ROLES)),
     db: AsyncSession = Depends(get_db),
 ) -> PromptTestResponse:
-    """Dry-run render and validate a draft or published prompt against sample transcript text."""
+    """Dry-run render and test a draft or published prompt through QAOrchestratorAgent."""
     org_id = ctx.require_org_id()
     prompt = await _get_org_prompt(db, prompt_id, org_id)
+    model_used = payload.model_name or prompt.model_preference
     rendered = (
         f"[SYSTEM]\n{prompt.system_prompt}\n\n"
         f"[RUBRIC]\n{prompt.rubric_template}\n\n"
         f"[UNTRUSTED_TRANSCRIPT]\n{payload.sample_transcript}\n[/UNTRUSTED_TRANSCRIPT]"
     )
+
+    eval_preview: dict | None = None
+    criteria_set = (
+        await db.execute(
+            select(CriteriaSet)
+            .options(selectinload(CriteriaSet.items))
+            .where(CriteriaSet.organization_id == org_id)
+            .order_by(CriteriaSet.published_at.desc(), CriteriaSet.created_at.desc())
+            .limit(1)
+        )
+    ).scalar_one_or_none()
+    if criteria_set and criteria_set.items:
+        turns = [
+            {
+                "turn_index": idx,
+                "speaker_role": "agent" if "agent:" in ln.lower() else "customer",
+                "speaker_name": "Agent" if "agent:" in ln.lower() else "Customer",
+                "text": ln.split(":", 1)[-1].strip() if ":" in ln else ln,
+            }
+            for idx, ln in enumerate(payload.sample_transcript.splitlines())
+            if ln.strip()
+        ]
+        if turns:
+            orchestrator = QAOrchestratorAgent()
+            _, _, summary = await orchestrator.execute(
+                db,
+                organization_id=org_id,
+                turns=turns,
+                prompt_version=prompt,
+                criteria_set=criteria_set,
+                model_name=model_used,
+                persist_evaluation=False,
+            )
+            eval_preview = summary
+
     return PromptTestResponse(
         prompt_id=prompt.id,
         version_number=prompt.version_number,
-        model_used=payload.model_name or prompt.model_preference,
+        model_used=model_used,
         rendered_preview=rendered,
         validation_ok=True,
-        note="Prompt template rendered cleanly with untrusted transcript isolation delimiters.",
+        note="Prompt template tested via QAOrchestratorAgent without polluting production evaluations.",
+        evaluation_preview=eval_preview,
     )

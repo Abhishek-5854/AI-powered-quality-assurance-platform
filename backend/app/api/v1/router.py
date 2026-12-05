@@ -6,10 +6,13 @@ from app.api.v1 import (
     auth,
     conversations,
     criteria,
+    datasets,
+    evaluations,
     jobs,
     knowledge,
     observability,
     organizations,
+    playground,
     prompts,
     users,
 )
@@ -24,3 +27,6 @@ api_router.include_router(knowledge.router)
 api_router.include_router(conversations.router)
 api_router.include_router(jobs.router)
 api_router.include_router(observability.router)
+api_router.include_router(evaluations.router)
+api_router.include_router(playground.router)
+api_router.include_router(datasets.router)

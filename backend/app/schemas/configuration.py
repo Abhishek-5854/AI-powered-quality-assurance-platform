@@ -110,3 +110,4 @@ class PromptTestResponse(BaseModel):
     rendered_preview: str
     validation_ok: bool
     note: str
+    evaluation_preview: dict | None = None
