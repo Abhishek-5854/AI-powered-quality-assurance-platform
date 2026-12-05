@@ -1,0 +1,175 @@
+{
+  "generated_at": "2026-12-05T22:56:00+05:30",
+  "domain": "banking",
+  "total_documents": 21,
+  "organizations": [
+    {
+      "slug": "aurelia-digital-bank",
+      "name": "Aurelia Digital Bank",
+      "segment": "Retail & Digital Banking",
+      "documents": [
+        {
+          "doc_id": "AUR-REF-001",
+          "title": "Overdraft, NSF, and Fee Reversal Guidelines",
+          "category": "refund_guideline",
+          "version": "2.1",
+          "path": "aurelia-digital-bank/01_overdraft_and_fee_reversal_guideline.md"
+        },
+        {
+          "doc_id": "AUR-POL-002",
+          "title": "Unauthorized Transactions, Card Fraud, and Dispute Policy",
+          "category": "policy",
+          "version": "3.0",
+          "path": "aurelia-digital-bank/02_unauthorized_transaction_and_dispute_policy.md"
+        },
+        {
+          "doc_id": "AUR-POL-003",
+          "title": "KYC Identity Verification and Customer PII Protection Policy",
+          "category": "policy",
+          "version": "1.8",
+          "path": "aurelia-digital-bank/03_kyc_identity_verification_and_pii_policy.md"
+        },
+        {
+          "doc_id": "AUR-POL-004",
+          "title": "Wire Transfers, ACH Limits, and Payment Cutoff Policy",
+          "category": "policy",
+          "version": "2.4",
+          "path": "aurelia-digital-bank/04_wire_and_ach_transfer_policy.md"
+        },
+        {
+          "doc_id": "AUR-POL-005",
+          "title": "Account Closure, Pending Holds, and Dormancy Policy",
+          "category": "policy",
+          "version": "1.5",
+          "path": "aurelia-digital-bank/05_account_closure_and_dormancy_policy.md"
+        },
+        {
+          "doc_id": "AUR-PRD-006",
+          "title": "Aurelia Core Checking & Aurelia Plus Savings Product Guide",
+          "category": "product_doc",
+          "version": "2.0",
+          "path": "aurelia-digital-bank/06_aurelia_checking_and_savings_tiers_product.md"
+        },
+        {
+          "doc_id": "AUR-PRD-007",
+          "title": "Mobile Check Deposit Limits and Funds Availability Holds",
+          "category": "product_doc",
+          "version": "1.9",
+          "path": "aurelia-digital-bank/07_mobile_check_deposit_and_holds_product.md"
+        },
+        {
+          "doc_id": "AUR-FAQ-008",
+          "title": "Debit Card Replacement, Lost/Stolen Cards, and Travel Notices FAQ",
+          "category": "faq",
+          "version": "1.4",
+          "path": "aurelia-digital-bank/08_debit_card_lost_stolen_and_travel_faq.md"
+        },
+        {
+          "doc_id": "AUR-FAQ-009",
+          "title": "Digital Banking MFA, Account Lockout, and Third-Party Access FAQ",
+          "category": "faq",
+          "version": "1.3",
+          "path": "aurelia-digital-bank/09_digital_banking_mfa_and_lockout_faq.md"
+        }
+      ]
+    },
+    {
+      "slug": "vaultline-commercial-bank",
+      "name": "VaultLine Commercial Bank",
+      "segment": "Business & Treasury Banking",
+      "documents": [
+        {
+          "doc_id": "VLT-REF-001",
+          "title": "Commercial Overdraft, NSF, and Treasury Fee Waiver Guidelines",
+          "category": "refund_guideline",
+          "version": "2.2",
+          "path": "vaultline-commercial-bank/01_treasury_fee_waiver_and_refund_guideline.md"
+        },
+        {
+          "doc_id": "VLT-POL-002",
+          "title": "Commercial Wire Dual-Control and Callback Verification Policy",
+          "category": "policy",
+          "version": "3.1",
+          "path": "vaultline-commercial-bank/02_commercial_wire_dual_control_policy.md"
+        },
+        {
+          "doc_id": "VLT-POL-003",
+          "title": "Business ACH Positive Pay, Check Fraud, and Exception Policy",
+          "category": "policy",
+          "version": "2.0",
+          "path": "vaultline-commercial-bank/03_business_ach_positive_pay_and_fraud_policy.md"
+        },
+        {
+          "doc_id": "VLT-POL-004",
+          "title": "KYB Authorized Signer Verification and Role Access Policy",
+          "category": "policy",
+          "version": "1.7",
+          "path": "vaultline-commercial-bank/04_authorized_signer_kyb_verification_policy.md"
+        },
+        {
+          "doc_id": "VLT-PRD-005",
+          "title": "Commercial Checking Tiers and Overnight Treasury Sweep Product Guide",
+          "category": "product_doc",
+          "version": "1.6",
+          "path": "vaultline-commercial-bank/05_commercial_treasury_tiers_and_sweep_product.md"
+        },
+        {
+          "doc_id": "VLT-FAQ-006",
+          "title": "Corporate Sub-User Roles, ERP Sync, and Multi-Entity FAQ",
+          "category": "faq",
+          "version": "1.2",
+          "path": "vaultline-commercial-bank/06_corporate_subuser_and_erp_api_faq.md"
+        }
+      ]
+    },
+    {
+      "slug": "clearbridge-cards-lending",
+      "name": "ClearBridge Cards & Lending",
+      "segment": "Credit Cards & Personal Loans",
+      "documents": [
+        {
+          "doc_id": "CBR-REF-001",
+          "title": "Late Fee, Interest Adjustment, and Annual Fee Refund Guidelines",
+          "category": "refund_guideline",
+          "version": "2.0",
+          "path": "clearbridge-cards-lending/01_late_fee_and_interest_refund_guideline.md"
+        },
+        {
+          "doc_id": "CBR-POL-002",
+          "title": "Credit Card Billing Disputes and Merchant Chargeback Policy",
+          "category": "policy",
+          "version": "2.5",
+          "path": "clearbridge-cards-lending/02_credit_card_chargeback_and_merchant_dispute_policy.md"
+        },
+        {
+          "doc_id": "CBR-POL-003",
+          "title": "Hardship Forbearance and Fair Collections Compliance Policy",
+          "category": "policy",
+          "version": "3.2",
+          "path": "clearbridge-cards-lending/03_hardship_forbearance_and_collections_compliance_policy.md"
+        },
+        {
+          "doc_id": "CBR-POL-004",
+          "title": "Credit Limit Increases and Adverse Action Notice Policy",
+          "category": "policy",
+          "version": "1.5",
+          "path": "clearbridge-cards-lending/04_credit_limit_increase_and_adverse_action_policy.md"
+        },
+        {
+          "doc_id": "CBR-PRD-005",
+          "title": "ClearBridge Cashback Cards and Fixed Personal Loans Product Guide",
+          "category": "product_doc",
+          "version": "2.1",
+          "path": "clearbridge-cards-lending/05_clearbridge_rewards_card_and_personal_loan_product.md"
+        },
+        {
+          "doc_id": "CBR-FAQ-006",
+          "title": "AutoPay Setup, Payoff Quotes, and Statement Billing Cycle FAQ",
+          "category": "faq",
+          "version": "1.4",
+          "path": "clearbridge-cards-lending/06_autopay_billing_cycle_and_payoff_faq.md"
+        }
+      ]
+    }
+  ]
+}
