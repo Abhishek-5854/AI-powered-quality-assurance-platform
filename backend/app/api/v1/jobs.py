@@ -284,11 +284,11 @@ async def drain_queued_jobs(
     ctx: TenantContext = Depends(require_roles(*REGRESSION_MANAGE_ROLES)),
     db: AsyncSession = Depends(get_db),
 ) -> dict:
-    """Process up to `limit` queued jobs inline using the worker processor (convenient for demos)."""
-    ctx.require_org_id()
+    """Process up to `limit` queued jobs for the active organization."""
+    org_id = ctx.require_org_id()
     processed_ids: list[str] = []
     for _ in range(limit):
-        job = await process_one_job(db, f"api-drain-{ctx.user.id[:8]}")
+        job = await process_one_job(db, f"api-drain-{ctx.user.id[:8]}", organization_id=org_id)
         if not job:
             break
         processed_ids.append(job.id)

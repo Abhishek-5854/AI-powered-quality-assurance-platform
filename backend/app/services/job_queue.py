@@ -207,26 +207,33 @@ async def enqueue_batch_jobs(
     return batch, jobs
 
 
-async def claim_next_job(db: AsyncSession, worker_id: str) -> EvaluationJob | None:
+async def claim_next_job(
+    db: AsyncSession, worker_id: str, organization_id: str | None = None
+) -> EvaluationJob | None:
     """Atomically claim next queued job using SKIP LOCKED on Postgres or optimistic update on SQLite."""
     now = _utcnow()
     is_postgres = db.bind is not None and db.bind.dialect.name == "postgresql"
 
     if is_postgres:
+        org_clause = "AND organization_id = :org_id" if organization_id else ""
+        params: dict = {"now": now}
+        if organization_id:
+            params["org_id"] = organization_id
         row = (
             await db.execute(
                 text(
-                    """
+                    f"""
                     SELECT id FROM evaluation_jobs
                     WHERE status = 'queued'
                       AND cancel_requested = FALSE
                       AND next_run_at <= :now
+                      {org_clause}
                     ORDER BY created_at ASC
                     FOR UPDATE SKIP LOCKED
                     LIMIT 1
                     """
                 ),
-                {"now": now},
+                params,
             )
         ).first()
         if not row:
@@ -249,18 +256,20 @@ async def claim_next_job(db: AsyncSession, worker_id: str) -> EvaluationJob | No
         ).scalar_one_or_none()
 
     # SQLite safe polling claim via optimistic WHERE status = 'queued'
-    candidates = (
-        await db.execute(
-            select(EvaluationJob.id)
-            .where(
-                EvaluationJob.status == JobStatus.QUEUED.value,
-                EvaluationJob.cancel_requested.is_(False),
-                EvaluationJob.next_run_at <= now,
-            )
-            .order_by(EvaluationJob.created_at.asc())
-            .limit(5)
+    stmt = (
+        select(EvaluationJob.id)
+        .where(
+            EvaluationJob.status == JobStatus.QUEUED.value,
+            EvaluationJob.cancel_requested.is_(False),
+            EvaluationJob.next_run_at <= now,
         )
-    ).scalars().all()
+        .order_by(EvaluationJob.created_at.asc())
+        .limit(5)
+    )
+    if organization_id:
+        stmt = stmt.where(EvaluationJob.organization_id == organization_id)
+
+    candidates = (await db.execute(stmt)).scalars().all()
 
     for job_id in candidates:
         res = await db.execute(

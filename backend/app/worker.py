@@ -20,9 +20,11 @@ from app.services.job_queue import claim_next_job, recover_stalled_jobs, sync_ba
 logger = logging.getLogger("veridesk.worker")
 
 
-async def process_one_job(db: AsyncSession, worker_id: str) -> EvaluationJob | None:
+async def process_one_job(
+    db: AsyncSession, worker_id: str, organization_id: str | None = None
+) -> EvaluationJob | None:
     """Claim and execute a single queued job with retry backoff & cancellation safety."""
-    job = await claim_next_job(db, worker_id)
+    job = await claim_next_job(db, worker_id, organization_id=organization_id)
     if not job:
         return None
 
