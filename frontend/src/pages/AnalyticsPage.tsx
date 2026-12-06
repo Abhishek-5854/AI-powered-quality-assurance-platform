@@ -12,7 +12,18 @@ import {
   YAxis,
 } from 'recharts'
 import { apiFetch } from '../api/client'
+import { useSystemModels } from '../api/useSystemModels'
 import { useAuth } from '../context/AuthContext'
+
+interface CriteriaSetItem {
+  key: string
+  name: string
+}
+
+interface CriteriaSetSummary {
+  id: string
+  items: CriteriaSetItem[]
+}
 
 interface ReportsPayload {
   quality_trends: { date: string; avg_score: number; pass_rate: number; evaluations: number }[]
@@ -50,10 +61,29 @@ export function AnalyticsPage() {
   if (modelName) params.set('model_name', modelName)
   if (criterionKey) params.set('criterion_key', criterionKey)
 
+  const { data: systemModels } = useSystemModels()
+  const { data: criteriaSets = [] } = useQuery({
+    queryKey: ['criteria', activeOrgId],
+    queryFn: () => apiFetch<CriteriaSetSummary[]>('/criteria'),
+  })
+
   const { data } = useQuery({
     queryKey: ['analytics-reports', activeOrgId, dateFrom, dateTo, channel, modelName, criterionKey],
     queryFn: () => apiFetch<ReportsPayload>(`/analytics/reports?${params.toString()}`),
   })
+
+  const modelOptions = Array.from(
+    new Set([
+      ...(systemModels?.models || []),
+      ...(data?.model_performance || []).map((m) => m.model_name),
+    ]),
+  )
+
+  const criterionOptions = Array.from(
+    new Map(
+      criteriaSets.flatMap((cs) => cs.items.map((it) => [it.key, it.name] as const)),
+    ).entries(),
+  )
 
   return (
     <div className="space-y-6">
@@ -95,10 +125,11 @@ export function AnalyticsPage() {
             className="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs"
           >
             <option value="">All Models</option>
-            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-            <option value="amazon.nova-lite-v1:0">amazon.nova-lite-v1:0</option>
-            <option value="amazon.nova-micro-v1:0">amazon.nova-micro-v1:0</option>
+            {modelOptions.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
           </select>
           <select
             value={criterionKey}
@@ -106,11 +137,11 @@ export function AnalyticsPage() {
             className="rounded-lg bg-slate-900 border border-slate-700 px-3 py-1.5 text-xs"
           >
             <option value="">All Criteria</option>
-            <option value="policy_compliance">Policy Compliance</option>
-            <option value="response_accuracy">Response Accuracy</option>
-            <option value="knowledge_grounding">Knowledge Grounding</option>
-            <option value="problem_resolution">Problem Resolution</option>
-            <option value="communication_quality">Communication Quality</option>
+            {criterionOptions.map(([key, name]) => (
+              <option key={key} value={key}>
+                {name}
+              </option>
+            ))}
           </select>
         </div>
       </div>
@@ -135,9 +166,21 @@ export function AnalyticsPage() {
           <h3 className="text-sm font-semibold text-white mb-4">Common Compliance Issues</h3>
           <div className="h-60">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={data?.common_compliance_issues || []}>
+              <BarChart data={data?.common_compliance_issues || []} margin={{ bottom: 20, right: 16 }}>
                 <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                <XAxis dataKey="issue_type" stroke="#94a3b8" fontSize={10} />
+                <XAxis
+                  dataKey="issue_type"
+                  stroke="#94a3b8"
+                  fontSize={10}
+                  interval={0}
+                  angle={-15}
+                  textAnchor="end"
+                  height={52}
+                  tickFormatter={(v: string) => {
+                    const label = v.replace(/_/g, ' ')
+                    return label.length > 22 ? `${label.slice(0, 20)}...` : label
+                  }}
+                />
                 <YAxis stroke="#94a3b8" fontSize={11} />
                 <Tooltip contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155' }} />
                 <Bar dataKey="count" fill="#f43f5e" radius={[4, 4, 0, 0]} />

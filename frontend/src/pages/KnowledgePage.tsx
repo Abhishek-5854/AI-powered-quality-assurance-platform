@@ -147,7 +147,7 @@ export function KnowledgePage() {
       </div>
 
       <div className="grid lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
+        <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-slate-900/70 overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead className="bg-slate-900 border-b border-slate-800 text-slate-400">
               <tr>

@@ -188,7 +188,7 @@ export function AdminPage() {
         </button>
       </form>
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
+      <div className="rounded-xl border border-slate-800 bg-slate-900/70 overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-900 border-b border-slate-800 text-slate-400">
             <tr>

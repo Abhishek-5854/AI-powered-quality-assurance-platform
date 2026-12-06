@@ -66,6 +66,10 @@ interface EvalDetail {
   } | null
 }
 
+function cleanPolicyExcerpt(text: string): string {
+  return text.replace(/\\\$/g, '$').replace(/\*\*/g, '')
+}
+
 export function EvaluationDetailPage() {
   const { id } = useParams<{ id: string }>()
   const { user } = useAuth()
@@ -279,7 +283,7 @@ export function EvaluationDetailPage() {
                       {cit.doc_code}: {cit.doc_title}
                     </div>
                     <div className="text-[11px] text-slate-400 mb-1">{cit.section_heading}</div>
-                    <p className="text-slate-200 whitespace-pre-wrap">{cit.chunk_text}</p>
+                    <p className="text-slate-200 whitespace-pre-wrap">{cleanPolicyExcerpt(cit.chunk_text)}</p>
                   </div>
                 )
               })}

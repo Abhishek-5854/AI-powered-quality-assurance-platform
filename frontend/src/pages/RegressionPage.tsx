@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { ShieldAlert, ShieldCheck } from 'lucide-react'
 import { Bar, BarChart, CartesianGrid, Legend, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts'
 import { apiFetch } from '../api/client'
+import { useSystemModels } from '../api/useSystemModels'
 import { useAuth } from '../context/AuthContext'
 
 interface RegressionRun {
@@ -35,10 +36,20 @@ interface RegressionRun {
 export function RegressionPage() {
   const { activeOrgId } = useAuth()
   const queryClient = useQueryClient()
+  const { data: sysModels } = useSystemModels()
 
   const [datasetId, setDatasetId] = useState('')
-  const [baselineModel, setBaselineModel] = useState('gemini-2.5-flash')
-  const [candidateModel, setCandidateModel] = useState('gemini-2.5-flash-lite')
+  const [baselineModel, setBaselineModel] = useState('')
+  const [candidateModel, setCandidateModel] = useState('')
+
+  useEffect(() => {
+    if (sysModels) {
+      if (!baselineModel) setBaselineModel(sysModels.baseline_model)
+      if (!candidateModel) setCandidateModel(sysModels.candidate_model)
+    }
+  }, [sysModels, baselineModel, candidateModel])
+
+  const modelOptions = sysModels?.models || []
   const [minRecall, setMinRecall] = useState(0.85)
   const [minAcc, setMinAcc] = useState(0.8)
   const [promoMsg, setPromoMsg] = useState<string | null>(null)
@@ -140,17 +151,17 @@ export function RegressionPage() {
   const chartData = latestRun
     ? [
         {
-          metric: 'Accuracy (%)',
+          metric: 'Accuracy',
           Baseline: Number((latestRun.baseline_metrics.accuracy * 100).toFixed(1)),
           Candidate: Number((latestRun.candidate_metrics.accuracy * 100).toFixed(1)),
         },
         {
-          metric: 'Violation Recall (%)',
+          metric: 'Violation Recall',
           Baseline: Number((latestRun.baseline_metrics.compliance_recall * 100).toFixed(1)),
           Candidate: Number((latestRun.candidate_metrics.compliance_recall * 100).toFixed(1)),
         },
         {
-          metric: 'Human Agreement (%)',
+          metric: 'Human Agreement',
           Baseline: Number((latestRun.baseline_metrics.human_agreement * 100).toFixed(1)),
           Candidate: Number((latestRun.candidate_metrics.human_agreement * 100).toFixed(1)),
         },
@@ -190,10 +201,11 @@ export function RegressionPage() {
             onChange={(e) => setBaselineModel(e.target.value)}
             className="w-full rounded bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"
           >
-            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-            <option value="amazon.nova-lite-v1:0">amazon.nova-lite-v1:0 (Bedrock)</option>
-            <option value="amazon.nova-pro-v1:0">amazon.nova-pro-v1:0 (Bedrock)</option>
+            {modelOptions.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
           </select>
         </div>
         <div>
@@ -203,10 +215,11 @@ export function RegressionPage() {
             onChange={(e) => setCandidateModel(e.target.value)}
             className="w-full rounded bg-slate-950 border border-slate-700 px-3 py-2 text-xs text-white"
           >
-            <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-            <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-            <option value="amazon.nova-micro-v1:0">amazon.nova-micro-v1:0 (Bedrock)</option>
-            <option value="amazon.nova-lite-v1:0">amazon.nova-lite-v1:0 (Bedrock)</option>
+            {modelOptions.map((m) => (
+              <option key={m} value={m}>
+                {m}
+              </option>
+            ))}
           </select>
         </div>
         <button
@@ -381,9 +394,9 @@ export function RegressionPage() {
               </h3>
               <div className="h-60">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartData}>
+                  <BarChart data={chartData} margin={{ left: 4, right: 28, bottom: 8 }}>
                     <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
-                    <XAxis dataKey="metric" stroke="#94a3b8" fontSize={11} />
+                    <XAxis dataKey="metric" stroke="#94a3b8" fontSize={11} interval={0} />
                     <YAxis domain={[0, 100]} stroke="#94a3b8" fontSize={11} />
                     <Tooltip
                       contentStyle={{

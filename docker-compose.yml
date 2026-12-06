@@ -27,6 +27,12 @@ services:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-veridesk}:${POSTGRES_PASSWORD:-veridesk_dev}@postgres:5432/${POSTGRES_DB:-veridesk}
       AI_PROVIDER_MODE: ${AI_PROVIDER_MODE:-mock}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_BEARER_TOKEN_BEDROCK: ${AWS_BEARER_TOKEN_BEDROCK:-}
+      BEDROCK_BASELINE_MODEL: ${BEDROCK_BASELINE_MODEL:-amazon.nova-lite-v1:0}
+      BEDROCK_CANDIDATE_MODEL: ${BEDROCK_CANDIDATE_MODEL:-amazon.nova-micro-v1:0}
+      BEDROCK_FALLBACK_MODEL: ${BEDROCK_FALLBACK_MODEL:-amazon.nova-micro-v1:0}
+      SEED_KB_DIR: /app/data/seed_kb
     ports:
       - "8000:8000"
     depends_on:
@@ -50,6 +56,12 @@ services:
       DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-veridesk}:${POSTGRES_PASSWORD:-veridesk_dev}@postgres:5432/${POSTGRES_DB:-veridesk}
       AI_PROVIDER_MODE: ${AI_PROVIDER_MODE:-mock}
       GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      AWS_REGION: ${AWS_REGION:-us-east-1}
+      AWS_BEARER_TOKEN_BEDROCK: ${AWS_BEARER_TOKEN_BEDROCK:-}
+      BEDROCK_BASELINE_MODEL: ${BEDROCK_BASELINE_MODEL:-amazon.nova-lite-v1:0}
+      BEDROCK_CANDIDATE_MODEL: ${BEDROCK_CANDIDATE_MODEL:-amazon.nova-micro-v1:0}
+      BEDROCK_FALLBACK_MODEL: ${BEDROCK_FALLBACK_MODEL:-amazon.nova-micro-v1:0}
+      SEED_KB_DIR: /app/data/seed_kb
     depends_on:
       postgres:
         condition: service_healthy

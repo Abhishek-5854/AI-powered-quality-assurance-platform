@@ -43,6 +43,7 @@ export function ObservabilityPage() {
   const { activeOrgId } = useAuth()
   const queryClient = useQueryClient()
   const [selectedExec, setSelectedExec] = useState<ExecutionLog | null>(null)
+  const [showRawJson, setShowRawJson] = useState(false)
   const [msg, setMsg] = useState<string | null>(null)
 
   const { data: executions = [] } = useQuery({
@@ -118,7 +119,7 @@ export function ObservabilityPage() {
       )}
 
       {/* Async Jobs Table */}
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
+      <div className="rounded-xl border border-slate-800 bg-slate-900/70 overflow-x-auto">
         <div className="px-4 py-3 border-b border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-400">
           Background Worker Queue ({jobs.length} jobs)
         </div>
@@ -174,7 +175,7 @@ export function ObservabilityPage() {
 
       {/* Observability Execution Traces + Stage Waterfall */}
       <div className="grid lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
+        <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-slate-900/70 overflow-x-auto">
           <div className="px-4 py-3 border-b border-slate-800 text-xs font-semibold uppercase tracking-wider text-slate-400">
             AI Evaluation Executions ({executions.length})
           </div>
@@ -216,7 +217,17 @@ export function ObservabilityPage() {
         </div>
 
         <div className="lg:col-span-5 rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-3">
-          <h3 className="text-sm font-semibold text-white">Subagent Stage Waterfall</h3>
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="text-sm font-semibold text-white">Subagent Stage Waterfall</h3>
+            {selectedExec && (
+              <button
+                onClick={() => setShowRawJson((v) => !v)}
+                className="rounded border border-slate-700 px-2 py-0.5 text-[11px] text-slate-300 hover:bg-slate-800"
+              >
+                {showRawJson ? 'Summary View' : 'Show Raw JSON'}
+              </button>
+            )}
+          </div>
           {selectedExec ? (
             <div className="space-y-2.5 text-xs">
               <div className="rounded bg-slate-950 p-3 font-mono text-[11px] text-slate-300 space-y-1">
@@ -232,16 +243,38 @@ export function ObservabilityPage() {
               {selectedExec.stage_logs.map((st, idx) => (
                 <div
                   key={idx}
-                  className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 space-y-1"
+                  className="rounded-lg border border-slate-800 bg-slate-950/70 p-3 space-y-1.5"
                 >
                   <div className="flex justify-between font-semibold">
                     <span className="text-indigo-300">{st.agent || st.stage}</span>
                     <span className="text-slate-400">{st.duration_ms} ms</span>
                   </div>
-                  <div className="text-[11px] text-slate-400">{st.stage}</div>
-                  <pre className="text-[11px] text-slate-300 overflow-x-auto">
-                    {JSON.stringify(st.details)}
-                  </pre>
+                  <div className="text-[11px] text-slate-400">
+                    {st.stage} • <span className="text-emerald-300">{st.status}</span>
+                  </div>
+                  {showRawJson ? (
+                    <pre className="text-[11px] text-slate-300 whitespace-pre-wrap break-words">
+                      {JSON.stringify(st.details, null, 2)}
+                    </pre>
+                  ) : (
+                    <div className="flex flex-wrap gap-1.5 pt-0.5">
+                      {Object.entries(st.details || {}).map(([k, v]) => (
+                        <span
+                          key={k}
+                          className="rounded bg-slate-900 border border-slate-800 px-2 py-0.5 text-[11px] text-slate-300"
+                        >
+                          <span className="text-slate-400">{k.replace(/_/g, ' ')}:</span>{' '}
+                          <span className="text-slate-100 font-medium">
+                            {Array.isArray(v)
+                              ? `${v.length} items`
+                              : typeof v === 'object' && v !== null
+                                ? `${Object.keys(v).length} fields`
+                                : String(v)}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  )}
                 </div>
               ))}
             </div>

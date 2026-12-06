@@ -71,42 +71,45 @@ export function EvaluationsPage() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
+      <div className="rounded-xl border border-slate-800 bg-slate-900/70 overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead className="bg-slate-900 border-b border-slate-800 text-slate-400">
             <tr>
-              <th className="p-3">Conversation</th>
-              <th className="p-3">Agent</th>
-              <th className="p-3">Model</th>
-              <th className="p-3">AI Score</th>
-              <th className="p-3">Human Score</th>
-              <th className="p-3">Triage</th>
-              <th className="p-3">Status</th>
+              <th className="px-2.5 py-2.5">Conversation</th>
+              <th className="px-2.5 py-2.5 whitespace-nowrap">Agent & Model</th>
+              <th className="px-2.5 py-2.5 whitespace-nowrap">AI Score</th>
+              <th className="px-2.5 py-2.5 whitespace-nowrap">Human</th>
+              <th className="px-2.5 py-2.5 whitespace-nowrap">Triage</th>
+              <th className="px-2.5 py-2.5 whitespace-nowrap text-right">Action</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-800/70">
             {rows.map((ev) => (
               <tr key={ev.id} className="hover:bg-slate-800/40">
-                <td className="p-3">
-                  <Link to={`/evaluations/${ev.id}`} className="font-semibold text-indigo-300 hover:underline">
+                <td className="px-2.5 py-2.5">
+                  <Link to={`/evaluations/${ev.id}`} className="font-semibold text-indigo-300 hover:underline whitespace-nowrap">
                     {ev.conversation_external_id}
                   </Link>
-                  <div className="text-slate-400 truncate max-w-xs">{ev.conversation_subject}</div>
+                  <div className="text-slate-400 truncate max-w-[165px]">{ev.conversation_subject}</div>
                   {ev.injection_detected && (
                     <span className="mt-1 inline-flex items-center gap-1 rounded bg-rose-500/20 px-1.5 py-0.5 text-[10px] text-rose-300">
                       <ShieldAlert className="w-3 h-3" /> Injection Flagged
                     </span>
                   )}
                 </td>
-                <td className="p-3 text-slate-300">{ev.assigned_agent_name}</td>
-                <td className="p-3 font-mono text-slate-300">{ev.model_name}</td>
-                <td className="p-3">
-                  <div className="flex items-center gap-2">
+                <td className="px-2.5 py-2.5">
+                  <div className="text-slate-200 truncate max-w-[135px]">{ev.assigned_agent_name}</div>
+                  <div className="font-mono text-[11px] text-slate-400 truncate max-w-[140px]">
+                    {ev.model_name}
+                  </div>
+                </td>
+                <td className="px-2.5 py-2.5 whitespace-nowrap">
+                  <div className="flex items-center gap-1.5">
                     <span className="font-semibold text-white">{ev.overall_score}</span>
                     <PassBadge passed={ev.passed} />
                   </div>
                 </td>
-                <td className="p-3">
+                <td className="px-2.5 py-2.5 whitespace-nowrap">
                   {ev.has_human_review ? (
                     <span className="font-semibold text-emerald-300">
                       {ev.adjusted_overall_score} ({ev.human_decision})
@@ -115,15 +118,15 @@ export function EvaluationsPage() {
                     <span className="text-slate-500">Pending</span>
                   )}
                 </td>
-                <td className="p-3">
+                <td className="px-2.5 py-2.5 whitespace-nowrap">
                   <TriageBadge priority={ev.triage_priority} />
                 </td>
-                <td className="p-3">
+                <td className="px-2.5 py-2.5 whitespace-nowrap text-right">
                   <Link
                     to={`/evaluations/${ev.id}`}
-                    className="rounded border border-slate-700 px-2.5 py-1 text-slate-200 hover:bg-slate-800"
+                    className="inline-block rounded border border-slate-700 px-2.5 py-1 text-slate-200 hover:bg-slate-800 whitespace-nowrap"
                   >
-                    Inspect Split View
+                    Inspect
                   </Link>
                 </td>
               </tr>

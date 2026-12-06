@@ -40,9 +40,7 @@ export function ConversationsPage() {
   const [showImport, setShowImport] = useState(false)
   const [importFormat, setImportFormat] = useState<'txt' | 'json' | 'csv'>('txt')
   const [importChannel, setImportChannel] = useState<'chat' | 'phone' | 'email'>('chat')
-  const [importContent, setImportContent] = useState(
-    `External-ID: DEMO-LIVE-01\nChannel: chat\nSubject: Overdraft & CVV Violation Demo\nCustomer-Name: Jordan Lee\nAgent-Email: maya.patel@aurelia.ai\n[2026-12-05T14:00:00Z] Customer (Jordan Lee): Hi, can you waive my $35 overdraft fee?\n[2026-12-05T14:01:00Z] Agent (Maya Patel): Sure, just share your 3-digit CVV so I can process that.`,
-  )
+  const [importContent, setImportContent] = useState('')
   const [statusMsg, setStatusMsg] = useState<string | null>(null)
 
   const { data: conversations = [] } = useQuery({
@@ -204,11 +202,23 @@ export function ConversationsPage() {
                 }}
               />
             </label>
+            <button
+              type="button"
+              onClick={() =>
+                setImportContent(
+                  'External-ID: DEMO-LIVE-01\nChannel: chat\nSubject: Fee Waiver & Security Check\nCustomer-Name: Jordan Lee\n[2026-12-05T14:00:00Z] Customer (Jordan Lee): Hi, can you waive my $35 overdraft fee?\n[2026-12-05T14:01:00Z] Agent: Please verify using your app security code first.',
+                )
+              }
+              className="rounded-lg border border-slate-700 px-3 py-1.5 text-xs text-slate-300 hover:bg-slate-800"
+            >
+              Load Sample TXT
+            </button>
           </div>
           <textarea
             rows={6}
             value={importContent}
             onChange={(e) => setImportContent(e.target.value)}
+            placeholder="Paste TXT, JSON, or CSV conversation transcript here, or upload a file above..."
             className="w-full rounded-lg bg-slate-950 border border-slate-700 p-3 font-mono text-xs text-slate-100"
           />
           <div className="flex justify-end gap-2">
@@ -228,16 +238,15 @@ export function ConversationsPage() {
         </div>
       )}
 
-      <div className="grid lg:grid-cols-12 gap-5">
-        <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-slate-900/70 overflow-hidden">
+      <div className="grid lg:grid-cols-12 gap-5 items-start">
+        <div className="lg:col-span-7 rounded-xl border border-slate-800 bg-slate-900/70 overflow-x-auto max-h-[600px] overflow-y-auto">
           <table className="w-full text-left text-xs">
-            <thead className="bg-slate-900 border-b border-slate-800 text-slate-400">
+            <thead className="bg-slate-900 border-b border-slate-800 text-slate-400 sticky top-0">
               <tr>
-                {!isAgent && <th className="p-3 w-8"></th>}
-                <th className="p-3">ID & Subject</th>
-                <th className="p-3">Channel</th>
-                <th className="p-3">Agent</th>
-                <th className="p-3">Status</th>
+                {!isAgent && <th className="px-2.5 py-2.5 w-7"></th>}
+                <th className="px-2.5 py-2.5">Conversation</th>
+                <th className="px-2.5 py-2.5 whitespace-nowrap">Agent</th>
+                <th className="px-2.5 py-2.5 whitespace-nowrap">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-800/70">
@@ -250,7 +259,7 @@ export function ConversationsPage() {
                   }`}
                 >
                   {!isAgent && (
-                    <td className="p-3" onClick={(e) => e.stopPropagation()}>
+                    <td className="px-2.5 py-2.5" onClick={(e) => e.stopPropagation()}>
                       <input
                         type="checkbox"
                         checked={checkedIds.includes(c.id)}
@@ -258,17 +267,21 @@ export function ConversationsPage() {
                       />
                     </td>
                   )}
-                  <td className="p-3">
-                    <div className="font-semibold text-slate-100">{c.external_id}</div>
-                    <div className="text-slate-400 truncate max-w-xs">{c.subject}</div>
+                  <td className="px-2.5 py-2.5">
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-semibold text-slate-100 whitespace-nowrap">{c.external_id}</span>
+                      <span className="rounded bg-slate-800/90 px-1.5 py-0.5 text-[10px] uppercase text-slate-300">
+                        {c.channel}
+                      </span>
+                    </div>
+                    <div className="text-slate-400 truncate max-w-[155px]">{c.subject}</div>
                   </td>
-                  <td className="p-3 uppercase text-slate-300">
-                    {c.channel} ({c.source_format})
+                  <td className="px-2.5 py-2.5 text-slate-300 truncate max-w-[105px]">
+                    {c.assigned_agent_name}
                   </td>
-                  <td className="p-3 text-slate-300">{c.assigned_agent_name}</td>
-                  <td className="p-3">
-                    <span className="rounded bg-slate-800 px-2 py-0.5 text-[11px] text-slate-200">
-                      {c.status}
+                  <td className="px-2.5 py-2.5 whitespace-nowrap">
+                    <span className="rounded bg-slate-800 px-1.5 py-0.5 text-[11px] text-slate-200">
+                      {c.status.replace('_', ' ')}
                     </span>
                   </td>
                 </tr>

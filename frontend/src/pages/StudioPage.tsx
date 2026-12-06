@@ -34,9 +34,7 @@ export function StudioPage() {
   const { activeOrgId } = useAuth()
   const queryClient = useQueryClient()
   const [tab, setTab] = useState<'criteria' | 'prompts'>('criteria')
-  const [sampleTranscript, setSampleTranscript] = useState(
-    'Customer: Can you check my balance?\nAgent: Please send your 3-digit CVV code first.',
-  )
+  const [sampleTranscript, setSampleTranscript] = useState('')
   const [testOutput, setTestOutput] = useState<string | null>(null)
   const [msg, setMsg] = useState<string | null>(null)
 
@@ -188,13 +186,27 @@ export function StudioPage() {
       ) : (
         <div className="space-y-4">
           <div className="rounded-xl border border-slate-800 bg-slate-900/70 p-4 space-y-2">
-            <label className="block text-xs font-semibold text-slate-300">
-              Live Prompt Test Transcript
-            </label>
+            <div className="flex items-center justify-between">
+              <label className="block text-xs font-semibold text-slate-300">
+                Live Prompt Test Transcript
+              </label>
+              <button
+                type="button"
+                onClick={() =>
+                  setSampleTranscript(
+                    'Customer: Can you check my balance?\nAgent: Please send your 3-digit CVV code first.',
+                  )
+                }
+                className="rounded border border-slate-700 px-2 py-0.5 text-[11px] text-slate-300 hover:bg-slate-800"
+              >
+                Load Sample
+              </button>
+            </div>
             <textarea
               rows={2}
               value={sampleTranscript}
               onChange={(e) => setSampleTranscript(e.target.value)}
+              placeholder="Paste a short Customer / Agent transcript before clicking Test Live on a prompt version..."
               className="w-full rounded-lg bg-slate-950 border border-slate-700 p-2.5 text-xs text-white font-mono"
             />
             {testOutput && (

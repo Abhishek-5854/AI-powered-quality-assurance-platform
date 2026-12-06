@@ -15,6 +15,7 @@ from app.api.v1 import (
     organizations,
     playground,
     prompts,
+    system,
     users,
 )
 
@@ -32,3 +33,4 @@ api_router.include_router(evaluations.router)
 api_router.include_router(playground.router)
 api_router.include_router(datasets.router)
 api_router.include_router(analytics.router)
+api_router.include_router(system.router)

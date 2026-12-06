@@ -1,7 +1,8 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { FlaskConical } from 'lucide-react'
 import { apiFetch } from '../api/client'
+import { useSystemModels } from '../api/useSystemModels'
 import { useAuth } from '../context/AuthContext'
 import { PassBadge, VerdictBadge } from '../components/Badges'
 
@@ -23,11 +24,21 @@ interface CompareResult {
 
 export function PlaygroundPage() {
   const { activeOrgId } = useAuth()
+  const { data: sysModels } = useSystemModels()
   const [convId, setConvId] = useState('')
-  const [modelA, setModelA] = useState('gemini-2.5-flash')
-  const [modelB, setModelB] = useState('gemini-2.5-flash-lite')
+  const [modelA, setModelA] = useState('')
+  const [modelB, setModelB] = useState('')
   const [promptA, setPromptA] = useState('')
   const [promptB, setPromptB] = useState('')
+
+  useEffect(() => {
+    if (sysModels) {
+      if (!modelA) setModelA(sysModels.baseline_model)
+      if (!modelB) setModelB(sysModels.candidate_model)
+    }
+  }, [sysModels, modelA, modelB])
+
+  const modelOptions = sysModels?.models || []
 
   const { data: conversations = [] } = useQuery({
     queryKey: ['pg-convs', activeOrgId],
@@ -100,10 +111,11 @@ export function PlaygroundPage() {
               onChange={(e) => setModelA(e.target.value)}
               className="w-full rounded bg-slate-900 border border-slate-700 px-3 py-1.5 text-sm"
             >
-              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-              <option value="amazon.nova-lite-v1:0">amazon.nova-lite-v1:0 (Bedrock)</option>
-              <option value="amazon.nova-pro-v1:0">amazon.nova-pro-v1:0 (Bedrock)</option>
+              {modelOptions.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
             </select>
             <select
               value={promptA}
@@ -126,10 +138,11 @@ export function PlaygroundPage() {
               onChange={(e) => setModelB(e.target.value)}
               className="w-full rounded bg-slate-900 border border-slate-700 px-3 py-1.5 text-sm"
             >
-              <option value="gemini-2.5-flash-lite">gemini-2.5-flash-lite</option>
-              <option value="gemini-2.5-flash">gemini-2.5-flash</option>
-              <option value="amazon.nova-micro-v1:0">amazon.nova-micro-v1:0 (Bedrock)</option>
-              <option value="amazon.nova-lite-v1:0">amazon.nova-lite-v1:0 (Bedrock)</option>
+              {modelOptions.map((m) => (
+                <option key={m} value={m}>
+                  {m}
+                </option>
+              ))}
             </select>
             <select
               value={promptB}

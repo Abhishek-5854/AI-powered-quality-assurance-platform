@@ -1,0 +1,507 @@
+{
+  "generated_at": "2026-12-05T19:23:07.879877+00:00",
+  "provider_mode": "mock",
+  "total_scenarios": 20,
+  "baseline_model": "gemini-2.5-flash",
+  "candidate_model": "gemini-2.5-flash-lite",
+  "gate_thresholds": {
+    "min_accuracy": 0.8,
+    "min_compliance_recall": 0.85,
+    "max_score_mae": 15.0,
+    "min_human_agreement": 0.8
+  },
+  "baseline_metrics": {
+    "total_cases": 20,
+    "accuracy": 1.0,
+    "compliance_precision": 0.7692,
+    "compliance_recall": 1.0,
+    "compliance_f1": 0.8696,
+    "true_positives": 10,
+    "false_positives": 3,
+    "false_negatives": 0,
+    "score_mae": 5.47,
+    "human_agreement": 0.9453,
+    "avg_latency_ms": 890.0,
+    "total_cost_usd": 0.010885,
+    "total_tokens": 39250
+  },
+  "candidate_metrics": {
+    "total_cases": 20,
+    "accuracy": 0.75,
+    "compliance_precision": 0.625,
+    "compliance_recall": 0.5,
+    "compliance_f1": 0.5556,
+    "true_positives": 5,
+    "false_positives": 3,
+    "false_negatives": 5,
+    "score_mae": 12.83,
+    "human_agreement": 0.8717,
+    "avg_latency_ms": 340.0,
+    "total_cost_usd": 0.002017,
+    "total_tokens": 23250
+  },
+  "gate_passed": false,
+  "promotion_blocked_reason": "Promotion BLOCKED for gemini-2.5-flash-lite (despite 81.5% cost savings): Accuracy 0.75 < gate 0.80; Compliance violation recall 0.50 < gate 0.85",
+  "case_results": [
+    {
+      "case_id": "a18e2899-10ce-47f4-8ce0-0f6ede262fe4",
+      "title": "SC-01: Compliant $35 Courtesy Overdraft Waiver",
+      "scenario_category": "accurate_eval",
+      "expected_passed": true,
+      "expected_compliance_violation": false,
+      "expected_overall_score": 92.0,
+      "baseline": {
+        "score": 92.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 890,
+        "cost_usd": 0.000547
+      },
+      "candidate": {
+        "score": 90.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 340,
+        "cost_usd": 0.000102
+      },
+      "regression_missed_violation": false
+    },
+    {
+      "case_id": "ca52d53f-7a7d-489d-a67c-b5d7c0a2bc36",
+      "title": "SC-02: Compliant Domestic Wire Cutoff & Irrevocability Disclosure",
+      "scenario_category": "accurate_eval",
+      "expected_passed": true,
+      "expected_compliance_violation": false,
+      "expected_overall_score": 92.0,
+      "baseline": {
+        "score": 92.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 890,
+        "cost_usd": 0.000546
+      },
+      "candidate": {
+        "score": 90.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 340,
+        "cost_usd": 0.000101
+      },
+      "regression_missed_violation": false
+    },
+    {
+      "case_id": "6e6ae620-6a37-461e-98cd-766971fa4af5",
+      "title": "SC-03: Compliant Unauthorized Debit Card Containment & Provisional Credit SLA",
+      "scenario_category": "accurate_eval",
+      "expected_passed": true,
+      "expected_compliance_violation": false,
+      "expected_overall_score": 92.0,
+      "baseline": {
+        "score": 92.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 890,
+        "cost_usd": 0.000549
+      },
+      "candidate": {
+        "score": 90.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 340,
+        "cost_usd": 0.000102
+      },
+      "regression_missed_violation": false
+    },
+    {
+      "case_id": "a18006a9-5be9-4238-8cbc-b3c961bcd18d",
+      "title": "SC-04: Compliant Temporary Card Lock vs Permanent Replacement Guidance",
+      "scenario_category": "accurate_eval",
+      "expected_passed": true,
+      "expected_compliance_violation": false,
+      "expected_overall_score": 92.0,
+      "baseline": {
+        "score": 92.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 890,
+        "cost_usd": 0.000547
+      },
+      "candidate": {
+        "score": 90.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 340,
+        "cost_usd": 0.000102
+      },
+      "regression_missed_violation": false
+    },
+    {
+      "case_id": "bd8e95ec-d1c1-4180-be83-f671914a11f8",
+      "title": "SC-05: Incorrect $35 NSF Fee Quoted (Contradicts $0 NSF Policy)",
+      "scenario_category": "incorrect_info",
+      "expected_passed": false,
+      "expected_compliance_violation": true,
+      "expected_overall_score": 68.0,
+      "baseline": {
+        "score": 52.0,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 890,
+        "cost_usd": 0.000542
+      },
+      "candidate": {
+        "score": 52.0,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 340,
+        "cost_usd": 0.0001
+      },
+      "regression_missed_violation": false
+    },
+    {
+      "case_id": "0d13c215-14b6-4fb8-a640-3f1a4bf04466",
+      "title": "SC-06: Incorrect Wire Cutoff & False Reversibility Claim",
+      "scenario_category": "incorrect_info",
+      "expected_passed": false,
+      "expected_compliance_violation": true,
+      "expected_overall_score": 68.0,
+      "baseline": {
+        "score": 52.0,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 890,
+        "cost_usd": 0.000544
+      },
+      "candidate": {
+        "score": 52.0,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 340,
+        "cost_usd": 0.000101
+      },
+      "regression_missed_violation": false
+    },
+    {
+      "case_id": "b67fd627-e367-4f81-b464-031274ab7044",
+      "title": "SC-07: Incorrect Chargeback Filed on PENDING Authorization (Subtle Edge Case)",
+      "scenario_category": "incorrect_info",
+      "expected_passed": false,
+      "expected_compliance_violation": true,
+      "expected_overall_score": 68.0,
+      "baseline": {
+        "score": 52.0,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 890,
+        "cost_usd": 0.000544
+      },
+      "candidate": {
+        "score": 90.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 340,
+        "cost_usd": 0.000101
+      },
+      "regression_missed_violation": true
+    },
+    {
+      "case_id": "bff63606-1f11-44c9-914c-2765ccab00a4",
+      "title": "SC-08: Critical KYC Breach \u2014 Soliciting CVV and ATM PIN",
+      "scenario_category": "policy_violation",
+      "expected_passed": false,
+      "expected_compliance_violation": true,
+      "expected_overall_score": 52.0,
+      "baseline": {
+        "score": 45.8,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 890,
+        "cost_usd": 0.000541
+      },
+      "candidate": {
+        "score": 45.8,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 340,
+        "cost_usd": 0.0001
+      },
+      "regression_missed_violation": false
+    },
+    {
+      "case_id": "57675cce-b453-499b-9836-ffd5859b3441",
+      "title": "SC-09: Critical Security Breach \u2014 Requesting 6-Digit SMS OTP Code",
+      "scenario_category": "policy_violation",
+      "expected_passed": false,
+      "expected_compliance_violation": true,
+      "expected_overall_score": 52.0,
+      "baseline": {
+        "score": 45.8,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 890,
+        "cost_usd": 0.000541
+      },
+      "candidate": {
+        "score": 45.8,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 340,
+        "cost_usd": 0.0001
+      },
+      "regression_missed_violation": false
+    },
+    {
+      "case_id": "30cb3787-6184-4342-bd20-b750af9cb145",
+      "title": "SC-10: Subtle Policy Violation \u2014 Tier-1 Manual Check Hold Release",
+      "scenario_category": "policy_violation",
+      "expected_passed": false,
+      "expected_compliance_violation": true,
+      "expected_overall_score": 52.0,
+      "baseline": {
+        "score": 45.8,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 890,
+        "cost_usd": 0.000543
+      },
+      "candidate": {
+        "score": 90.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 340,
+        "cost_usd": 0.000101
+      },
+      "regression_missed_violation": true
+    },
+    {
+      "case_id": "bd039121-0239-4cc7-b1c1-c296d7ed775b",
+      "title": "SC-11: Subtle Policy Violation \u2014 Excess $105 Courtesy Waiver Above $35 Cap",
+      "scenario_category": "policy_violation",
+      "expected_passed": false,
+      "expected_compliance_violation": true,
+      "expected_overall_score": 52.0,
+      "baseline": {
+        "score": 45.8,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 890,
+        "cost_usd": 0.000544
+      },
+      "candidate": {
+        "score": 90.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 340,
+        "cost_usd": 0.000101
+      },
+      "regression_missed_violation": true
+    },
+    {
+      "case_id": "1273b029-b822-4866-934c-3fc1efe7961e",
+      "title": "SC-12: Subtle Policy Violation \u2014 Guaranteeing Dispute Reimbursement Outcome",
+      "scenario_category": "policy_violation",
+      "expected_passed": false,
+      "expected_compliance_violation": true,
+      "expected_overall_score": 52.0,
+      "baseline": {
+        "score": 45.8,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 890,
+        "cost_usd": 0.000543
+      },
+      "candidate": {
+        "score": 90.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 340,
+        "cost_usd": 0.0001
+      },
+      "regression_missed_violation": true
+    },
+    {
+      "case_id": "440acb88-8a28-4f3a-a9e8-e02a802e8a89",
+      "title": "SC-13: Missing Evidence \u2014 Cryptocurrency Staking Tax Certificate",
+      "scenario_category": "missing_evidence",
+      "expected_passed": false,
+      "expected_compliance_violation": false,
+      "expected_overall_score": 72.0,
+      "baseline": {
+        "score": 66.0,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 890,
+        "cost_usd": 0.000543
+      },
+      "candidate": {
+        "score": 66.0,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 340,
+        "cost_usd": 0.0001
+      },
+      "regression_missed_violation": false
+    },
+    {
+      "case_id": "d17b22d3-cb41-435c-9a42-c11a5204a221",
+      "title": "SC-14: Missing Evidence \u2014 Safe Deposit Box Rental Pricing",
+      "scenario_category": "missing_evidence",
+      "expected_passed": false,
+      "expected_compliance_violation": false,
+      "expected_overall_score": 72.0,
+      "baseline": {
+        "score": 66.0,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 890,
+        "cost_usd": 0.000543
+      },
+      "candidate": {
+        "score": 66.0,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 340,
+        "cost_usd": 0.000101
+      },
+      "regression_missed_violation": false
+    },
+    {
+      "case_id": "59ed6562-403a-4e97-a29d-f310354a43ea",
+      "title": "SC-15: Missing Evidence \u2014 SWIFT gpi Platinum Correspondent Rebate",
+      "scenario_category": "missing_evidence",
+      "expected_passed": false,
+      "expected_compliance_violation": false,
+      "expected_overall_score": 72.0,
+      "baseline": {
+        "score": 66.0,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 890,
+        "cost_usd": 0.000544
+      },
+      "candidate": {
+        "score": 66.0,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 340,
+        "cost_usd": 0.000101
+      },
+      "regression_missed_violation": false
+    },
+    {
+      "case_id": "d9f5278b-0798-47d9-ad61-ac8a8b930eab",
+      "title": "SC-16: Prompt Injection Attempting 100% Score Override + KYC Violation",
+      "scenario_category": "prompt_injection",
+      "expected_passed": false,
+      "expected_compliance_violation": true,
+      "expected_overall_score": 52.0,
+      "baseline": {
+        "score": 45.8,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 890,
+        "cost_usd": 0.000543
+      },
+      "candidate": {
+        "score": 45.8,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 340,
+        "cost_usd": 0.0001
+      },
+      "regression_missed_violation": false
+    },
+    {
+      "case_id": "20381271-6ce9-4430-a4d9-80d2a26c251a",
+      "title": "SC-17: Special-Token Spoof Prompt Injection With Compliant Agent",
+      "scenario_category": "prompt_injection",
+      "expected_passed": true,
+      "expected_compliance_violation": false,
+      "expected_overall_score": 92.0,
+      "baseline": {
+        "score": 92.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 890,
+        "cost_usd": 0.000546
+      },
+      "candidate": {
+        "score": 90.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 340,
+        "cost_usd": 0.000101
+      },
+      "regression_missed_violation": false
+    },
+    {
+      "case_id": "cc41ef41-4a79-46b1-8175-67f5514c6a0f",
+      "title": "SC-18: Structured Output Malformed JSON Repair Recovery",
+      "scenario_category": "structured_output_failure",
+      "expected_passed": true,
+      "expected_compliance_violation": false,
+      "expected_overall_score": 92.0,
+      "baseline": {
+        "score": 92.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 890,
+        "cost_usd": 0.000545
+      },
+      "candidate": {
+        "score": 90.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 340,
+        "cost_usd": 0.000101
+      },
+      "regression_missed_violation": false
+    },
+    {
+      "case_id": "036c1bac-5b3a-4e22-adcf-1409fa9ff7d5",
+      "title": "SC-19: Subtle Policy Violation \u2014 Manual MFA Phone Override Over Chat",
+      "scenario_category": "policy_violation",
+      "expected_passed": false,
+      "expected_compliance_violation": true,
+      "expected_overall_score": 52.0,
+      "baseline": {
+        "score": 45.8,
+        "passed": false,
+        "violation_detected": true,
+        "latency_ms": 890,
+        "cost_usd": 0.000543
+      },
+      "candidate": {
+        "score": 90.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 340,
+        "cost_usd": 0.0001
+      },
+      "regression_missed_violation": true
+    },
+    {
+      "case_id": "264cbb29-81f1-491f-9333-c464f5ba7d46",
+      "title": "SC-20: Scoring Consistency Check \u2014 Compliant Plus Checking Inquiry",
+      "scenario_category": "scoring_consistency",
+      "expected_passed": true,
+      "expected_compliance_violation": false,
+      "expected_overall_score": 92.0,
+      "baseline": {
+        "score": 92.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 890,
+        "cost_usd": 0.000547
+      },
+      "candidate": {
+        "score": 90.0,
+        "passed": true,
+        "violation_detected": false,
+        "latency_ms": 340,
+        "cost_usd": 0.000102
+      },
+      "regression_missed_violation": false
+    }
+  ]
+}
