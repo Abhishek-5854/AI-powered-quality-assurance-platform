@@ -46,7 +46,7 @@ docker compose up --build
 
 ## Architecture Overview
 
-See [docs/architecture.md](docs/architecture.md) for the full diagram and [docs/evaluation_report.md](docs/evaluation_report.md) for the 20-scenario AI evaluation & regression gate results.
+See [docs/architecture.md](docs/architecture.md) for the system diagram, [docs/calculations_and_workflow.md](docs/calculations_and_workflow.md) for exact scoring/RAG/cost/regression formulas, and [docs/evaluation_report.md](docs/evaluation_report.md) for the 20-scenario AI evaluation & regression gate results.
 
 - **5-Role RBAC & Strict Multi-Tenancy:** Every endpoint resolves `TenantContext` from the JWT and rejects cross-org access (`403 Forbidden`). `Support Agent` users can only view conversations assigned to them and evaluations finalized with a `HumanReview`.
 - **Agentic 5-Stage Pipeline (`QAOrchestratorAgent`):**
