@@ -71,3 +71,57 @@ See [docs/architecture.md](docs/architecture.md) for the system diagram, [docs/c
    Eliminates a Redis broker while providing transactional job creation, idempotency keys, exponential backoff retries, cancellation, and stale-heartbeat crash recovery. Swappable via `job_queue.py` if throughput scales to thousands of jobs/sec.
 5. **What We Skipped (and Why):**
    Skipped live MCP server hosting, multi-model voting consensus, and `.pdf`/audio transcription to keep the ingestion, security, HITL review, observability, and regression gate layers thoroughly tested and reliable.
+
+---
+
+## Application Walkthrough & Screenshots
+
+### 1. Multi-Role RBAC & Tenant Login (`/login`)
+Authenticates users via `bcrypt` + `HS256` JWT across 5 roles (`Super Admin`, `Organization Admin`, `Quality Manager`, `Reviewer`, `Support Agent`) and 3 isolated synthetic bank tenants.
+
+![Multi-Role Login](docs/screenshots/01_login_rbac.png)
+
+### 2. Executive Quality & AI Reliability Dashboard (`/`)
+Displays all 10 live KPIs—total/evaluated conversations, pending human reviews, average quality score, potential policy violations, human-reviewed evaluations, AI-vs-human agreement metrics, token consumption, estimated USD cost, and average evaluation latency—plus Quality Score Trends and the Smart Review Triage Queue.
+
+![Dashboard KPIs](docs/screenshots/02_dashboard_kpis.png)
+
+### 3. Multi-Format Conversation Ingestion (`/conversations`)
+Supports importing JSON, CSV, and TXT transcripts across `phone`, `email`, and `chat` channels while preserving speaker roles, timestamps, and assigned support agents for single-click or async batch auditing.
+
+![Conversations Ingestion](docs/screenshots/03_conversations_import.png)
+
+### 4. Knowledge Base & Hybrid RAG Lab (`/knowledge`)
+Indexes tenant-isolated policies, FAQs, product guides, and refund guidelines (`AUR-REF-001`, `AUR-POL-002`, etc.) using AWS Bedrock Titan V2 semantic embeddings + lexical BM25/tsvector merged via Reciprocal Rank Fusion (RRF).
+
+![Knowledge Base & Hybrid RAG](docs/screenshots/04_knowledge_hybrid_rag.png)
+
+### 5. Evaluations & Human Review Queue (`/evaluations`)
+Lists AI evaluation verdicts alongside model identifiers (`amazon.nova-lite-v1:0`, `amazon.nova-micro-v1:0`), mandatory compliance failures, prompt-injection flags (`CRITICAL`), triage priority, and human review override status.
+
+![Evaluations Queue](docs/screenshots/05_evaluations_queue.jpg)
+
+### 6. Audit Split-View, Fact Verification & Human Override (`/evaluations/<id>`)
+Shows turn-by-turn transcript context alongside individual agent claim verdicts (`CONTRADICTORY`, `UNSUPPORTED`, `POLICY_VIOLATION`, `VERIFIED`, `INSUFFICIENT_EVIDENCE`), exact cited bank policy excerpts, detected prompt-injection signals, and the Human Review form—preserving the original `AI Score (Immutable)` (`0 FAIL`) beside the reviewer override (`81.6 PASS`).
+
+![Evaluation Split-View & Human Review](docs/screenshots/06_evaluation_split_view_review.jpg)
+
+### 7. Reference Datasets & Regression Promotion Gate (`/regression`)
+Evaluates isolated benchmark datasets (`VeriDesk 20-Scenario Banking Gold Suite`) across baseline vs. candidate models or prompt versions, surfacing cost-vs-safety trade-offs (`$0.112856` vs `$0.005219` — `95.4%` savings) while hard-blocking promotion (`409 Conflict`) whenever score deviation or compliance thresholds fail.
+
+![Regression Promotion Gate](docs/screenshots/07_regression_promotion_gate.jpg)
+
+### 8. Analytics & Compliance Reporting (`/analytics`)
+Provides filterable trends across date range, channel, model, and evaluation criteria—breaking down common compliance issues, recurring customer complaints, per-criterion human review disagreement, and per-model cost/latency performance.
+
+![Analytics & Reporting](docs/screenshots/08_analytics_reporting.jpg)
+
+### 9. Model Comparison Playground (`/playground`)
+Runs side-by-side live comparisons against the exact same 25-turn banking conversation (`DEMO-CLEAN-PASS-01`) across `amazon.nova-lite-v1:0` (`93.25 PASS`, `22,612` tokens, `$0.001971`, all claims `VERIFIED`) and cheaper `amazon.nova-micro-v1:0` (`14,760` tokens, `$0.000748`, flagging `INSUFFICIENT_EVIDENCE` where retrieval evidence wasn't linked cleanly) without polluting production metrics.
+
+![Model Comparison Playground](docs/screenshots/09_model_comparison_playground.jpg)
+
+### 10. Async Jobs & 5-Stage AI Observability (`/observability`)
+Monitors DB-backed worker jobs (`COMPLETED 1/3` and retry recovery `2/3`), live Bedrock execution traces (`trace_id`, latency, token usage, FinOps USD cost), and the **5-Stage Subagent Waterfall** (`IntakeGuardAgent` → `ClaimExtractorAgent` → `KBRetrieverAgent` → `ComplianceJudgeAgent` → `DeterministicScorer`).
+
+![Observability & Subagent Waterfall](docs/screenshots/10_observability_subagent_waterfall.jpg)
