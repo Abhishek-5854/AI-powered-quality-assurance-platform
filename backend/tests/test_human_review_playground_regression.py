@@ -170,6 +170,10 @@ async def test_human_review_preserves_ai_scores_and_gates_agent_visibility(
     assert len(agent_before.json()) == 0
 
     # Reviewer overrides scores & adds feedback -> original AI score stays preserved!
+    # Also verify CriteriaSet.pass_threshold (75.0) vs raised threshold check works dynamically:
+    env["cs"].pass_threshold = 88.0
+    await db_session.commit()
+
     review_res = await client.post(
         f"/api/v1/evaluations/{eval_id}/review",
         headers=env["rev_hdr"],
@@ -182,7 +186,8 @@ async def test_human_review_preserves_ai_scores_and_gates_agent_visibility(
     assert review_res.status_code == 200
     rev_body = review_res.json()
     assert rev_body["adjusted_overall_score"] == 87.5
-    assert rev_body["adjusted_passed"] is True
+    # 87.5 < CriteriaSet.pass_threshold (88.0), proving dynamic DB threshold is used instead of hardcoded 75.0!
+    assert rev_body["adjusted_passed"] is False
     assert rev_body["disagreement_count"] >= 1
 
     # Detail endpoint exposes BOTH immutable AI score and human-reviewed result + resolved KB citations

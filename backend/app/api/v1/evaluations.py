@@ -8,6 +8,7 @@ from sqlalchemy.orm import selectinload
 from app.core.database import get_db
 from app.core.deps import TenantContext, require_roles
 from app.core.rbac import ALL_ROLES, HUMAN_REVIEW_ROLES
+from app.models.configuration import CriteriaSet
 from app.models.conversation import Conversation
 from app.models.enums import ClaimVerdict, UserRole
 from app.models.evaluation import Evaluation, HumanReview
@@ -250,7 +251,10 @@ async def submit_human_review(
         if payload.decision.value == "overridden" and payload.adjusted_criterion_scores
         else claim_verdicts
     )
-    overall_threshold = 75.0
+    criteria_set = (
+        await db.execute(select(CriteriaSet).where(CriteriaSet.id == ev.criteria_set_id))
+    ).scalar_one_or_none()
+    overall_threshold = criteria_set.pass_threshold if criteria_set else 75.0
     if snapshot_items:
         det = compute_deterministic_score(
             raw_assessments=merged_assessments,

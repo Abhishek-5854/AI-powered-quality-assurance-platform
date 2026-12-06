@@ -170,6 +170,20 @@ async def test_five_role_rbac_permissions_and_cross_org_isolation(
         )
     ).status_code == 403
 
+    # Quality Manager cannot create users (Org Admin / Super Admin only)
+    assert (
+        await client.post(
+            "/api/v1/users",
+            headers=env["a_qm"][1],
+            json={
+                "email": "new@aurelia-demo.com",
+                "full_name": "New Reviewer",
+                "password": "Password123!",
+                "role": "reviewer",
+            },
+        )
+    ).status_code == 403
+
 
 async def test_criteria_weight_validation_and_versioning(
     client: AsyncClient, db_session: AsyncSession
