@@ -17,6 +17,7 @@ from app.models.evaluation import Evaluation
 from app.models.knowledge import KnowledgeDocument
 from app.models.tenancy import Organization, User
 from app.seed import run_seed
+from app.services.embeddings import BedrockEmbeddingProvider
 from app.services.knowledge import ingest_knowledge_document
 from app.services.llm_provider import BedrockProvider
 
@@ -100,6 +101,39 @@ async def test_bedrock_provider_converse_bearer_and_json_fence_parsing() -> None
     )
     assert judge_payload.summary == "Compliant waiver."
     assert meta2.input_tokens == 250
+
+
+async def test_bedrock_embedding_provider_titan_v2_and_fallback() -> None:
+    seen_urls: list[str] = []
+
+    def ok_handler(request: httpx.Request) -> httpx.Response:
+        seen_urls.append(str(request.url))
+        body = json.loads(request.content.decode("utf-8"))
+        assert body["dimensions"] == 512
+        assert body["normalize"] is True
+        return httpx.Response(200, json={"embedding": [1.0] + [0.0] * 511})
+
+    provider = BedrockEmbeddingProvider(
+        bearer_token="test-titan-token",
+        region="us-east-1",
+        transport=httpx.MockTransport(ok_handler),
+    )
+    vecs = await provider.embed_texts(["bounced check fee"])
+    assert len(vecs) == 1
+    assert len(vecs[0]) == 768
+    assert vecs[0][0] == 1.0
+    assert seen_urls[0].endswith("/model/amazon.titan-embed-text-v2:0/invoke")
+
+    def fail_handler(_request: httpx.Request) -> httpx.Response:
+        return httpx.Response(503, json={"message": "unavailable"})
+
+    fallback_provider = BedrockEmbeddingProvider(
+        bearer_token="test-titan-token",
+        transport=httpx.MockTransport(fail_handler),
+    )
+    fb_vecs = await fallback_provider.embed_texts(["bounced check fee"])
+    assert len(fb_vecs) == 1
+    assert len(fb_vecs[0]) == 768
 
 
 async def test_dashboard_ten_kpis_and_filtered_analytics_reports(

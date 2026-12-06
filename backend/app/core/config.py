@@ -63,6 +63,7 @@ class Settings(BaseSettings):
     BEDROCK_CANDIDATE_MODEL: str = "amazon.nova-micro-v1:0"
     BEDROCK_FALLBACK_MODEL: str = "amazon.nova-micro-v1:0"
     BEDROCK_AVAILABLE_MODELS: str = "amazon.nova-lite-v1:0,amazon.nova-micro-v1:0,amazon.nova-pro-v1:0"
+    BEDROCK_EMBEDDING_MODEL: str = "amazon.titan-embed-text-v2:0"
     EMBEDDING_DIMENSION: int = 768
 
     # RAG & Worker
