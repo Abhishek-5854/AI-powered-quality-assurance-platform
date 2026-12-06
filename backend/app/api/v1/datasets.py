@@ -191,6 +191,20 @@ async def run_regression(
         criteria_set_id=payload.criteria_set_id,
         model_name=payload.baseline_model,
     )
+    candidate_prompt = prompt
+    if payload.candidate_prompt_version_id:
+        cp_res = await db.execute(
+            select(PromptVersion).where(
+                PromptVersion.id == payload.candidate_prompt_version_id,
+                PromptVersion.organization_id == org_id,
+            )
+        )
+        candidate_prompt = cp_res.scalar_one_or_none()
+        if not candidate_prompt:
+            raise HTTPException(
+                status_code=status.HTTP_404_NOT_FOUND,
+                detail="Candidate prompt version not found.",
+            )
 
     run = await execute_regression_benchmark(
         db,
@@ -201,6 +215,7 @@ async def run_regression(
         baseline_model=payload.baseline_model,
         candidate_model=payload.candidate_model,
         prompt_version=prompt,
+        candidate_prompt_version=candidate_prompt,
         criteria_set=criteria,
         thresholds=payload.gate_thresholds,
         created_by=ctx.user.id,

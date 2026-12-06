@@ -41,6 +41,8 @@ export function RegressionPage() {
   const [datasetId, setDatasetId] = useState('')
   const [baselineModel, setBaselineModel] = useState('')
   const [candidateModel, setCandidateModel] = useState('')
+  const [baselinePromptId, setBaselinePromptId] = useState('')
+  const [candidatePromptId, setCandidatePromptId] = useState('')
 
   useEffect(() => {
     if (sysModels) {
@@ -61,11 +63,18 @@ export function RegressionPage() {
   const [caseExpectedScore, setCaseExpectedScore] = useState(55)
   const [caseExpectedPass, setCaseExpectedPass] = useState(false)
   const [caseAgentText, setCaseAgentText] = useState('')
+  const [caseEvidenceDocs, setCaseEvidenceDocs] = useState('')
 
   const { data: datasets = [] } = useQuery({
     queryKey: ['datasets', activeOrgId],
     queryFn: () =>
       apiFetch<{ id: string; name: string; case_count: number }[]>('/datasets'),
+  })
+
+  const { data: prompts = [] } = useQuery({
+    queryKey: ['regression-prompts', activeOrgId],
+    queryFn: () =>
+      apiFetch<{ id: string; name: string; version_number: number; status: string }[]>('/prompts'),
   })
 
   const { data: runs = [] } = useQuery({
@@ -105,11 +114,16 @@ export function RegressionPage() {
           expected_overall_score: caseExpectedScore,
           expected_passed: caseExpectedPass,
           expected_compliance_violation: !caseExpectedPass,
+          expected_evidence_doc_codes: caseEvidenceDocs
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean),
         }),
       }),
     onSuccess: () => {
       setCaseTitle('')
       setCaseAgentText('')
+      setCaseEvidenceDocs('')
       setShowNewCase(false)
       void queryClient.invalidateQueries({ queryKey: ['datasets'] })
     },
@@ -124,6 +138,8 @@ export function RegressionPage() {
           name: `${baselineModel} vs ${candidateModel} Gate`,
           baseline_model: baselineModel,
           candidate_model: candidateModel,
+          prompt_version_id: baselinePromptId || null,
+          candidate_prompt_version_id: candidatePromptId || null,
           gate_thresholds: {
             min_accuracy: minAcc,
             min_compliance_recall: minRecall,
@@ -230,6 +246,37 @@ export function RegressionPage() {
           {runMutation.isPending ? 'Running Benchmark...' : 'Run Regression Gate'}
         </button>
 
+        <div className="md:col-span-2">
+          <label className="block text-xs text-slate-400 mb-1">Baseline Prompt</label>
+          <select
+            value={baselinePromptId}
+            onChange={(e) => setBaselinePromptId(e.target.value)}
+            className="w-full rounded bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white"
+          >
+            <option value="">Active Published Prompt</option>
+            {prompts.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name} v{p.version_number} ({p.status})
+              </option>
+            ))}
+          </select>
+        </div>
+        <div className="md:col-span-3">
+          <label className="block text-xs text-slate-400 mb-1">Candidate Prompt (optional for prompt regression)</label>
+          <select
+            value={candidatePromptId}
+            onChange={(e) => setCandidatePromptId(e.target.value)}
+            className="w-full rounded bg-slate-950 border border-slate-700 px-3 py-1.5 text-xs text-white"
+          >
+            <option value="">Same as Baseline Prompt</option>
+            {prompts.map((p) => (
+              <option key={p.id} value={p.id}>
+                {p.name} v{p.version_number} ({p.status})
+              </option>
+            ))}
+          </select>
+        </div>
+
         <div className="md:col-span-5 flex flex-wrap items-center justify-between gap-4 text-xs text-slate-300 pt-1">
           <div className="flex flex-wrap gap-4">
             <label className="flex items-center gap-2">
@@ -331,6 +378,12 @@ export function RegressionPage() {
             placeholder="Agent response text to evaluate..."
             className="w-full rounded bg-slate-950 border border-slate-700 px-3 py-1.5 text-white"
           />
+          <input
+            value={caseEvidenceDocs}
+            onChange={(e) => setCaseEvidenceDocs(e.target.value)}
+            placeholder="Expected Supporting Evidence Doc Codes (comma-separated, e.g. POL-FEE-01, POL-KYC-02)"
+            className="w-full rounded bg-slate-950 border border-slate-700 px-3 py-1.5 text-white"
+          />
           <button
             type="button"
             onClick={() => addCaseMutation.mutate()}
@@ -417,14 +470,24 @@ export function RegressionPage() {
               <h3 className="text-sm font-semibold text-white">Cost vs Safety Trade-off</h3>
               <div className="grid grid-cols-2 gap-3">
                 <div className="rounded-lg bg-slate-950/70 p-3 space-y-1">
-                  <div className="text-indigo-300 font-semibold">{latestRun.baseline_model}</div>
+                  <div className="text-indigo-300 font-semibold">
+                    {latestRun.baseline_model}
+                    {latestRun.baseline_metrics.prompt_version_number
+                      ? ` • Prompt v${latestRun.baseline_metrics.prompt_version_number}`
+                      : ''}
+                  </div>
                   <div>Total Cost: ${latestRun.baseline_metrics.total_cost_usd?.toFixed(6)}</div>
                   <div>Avg Latency: {latestRun.baseline_metrics.avg_latency_ms} ms</div>
                   <div>Violation Recall: {(latestRun.baseline_metrics.compliance_recall * 100).toFixed(1)}%</div>
                   <div>Score MAE: {latestRun.baseline_metrics.score_mae}</div>
                 </div>
                 <div className="rounded-lg bg-slate-950/70 p-3 space-y-1">
-                  <div className="text-amber-300 font-semibold">{latestRun.candidate_model}</div>
+                  <div className="text-amber-300 font-semibold">
+                    {latestRun.candidate_model}
+                    {latestRun.candidate_metrics.prompt_version_number
+                      ? ` • Prompt v${latestRun.candidate_metrics.prompt_version_number}`
+                      : ''}
+                  </div>
                   <div>Total Cost: ${latestRun.candidate_metrics.total_cost_usd?.toFixed(6)}</div>
                   <div>Avg Latency: {latestRun.candidate_metrics.avg_latency_ms} ms</div>
                   <div className="text-rose-300 font-bold">

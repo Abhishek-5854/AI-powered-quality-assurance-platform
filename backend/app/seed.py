@@ -38,6 +38,7 @@ from app.models.tenancy import Organization, User
 from app.scenarios_data import TWENTY_BANKING_SCENARIOS
 from app.schemas.evaluations import GateThresholdsIn
 from app.services.knowledge import ingest_knowledge_document
+from app.services.llm_provider import MockGeminiProvider
 from app.services.regression_engine import execute_regression_benchmark
 
 DEMO_PASSWORD = "DemoPass123!"
@@ -300,6 +301,12 @@ async def run_seed(verbose: bool = True) -> dict:
         # 4. Criteria Sets (6) & Prompt Versions (5)
         published_criteria: dict[str, CriteriaSet] = {}
         published_prompts: dict[str, PromptVersion] = {}
+        if settings.AI_PROVIDER_MODE.lower() == "bedrock":
+            baseline_model = settings.BEDROCK_BASELINE_MODEL
+            candidate_model = settings.BEDROCK_CANDIDATE_MODEL
+        else:
+            baseline_model = settings.GEMINI_BASELINE_MODEL
+            candidate_model = settings.GEMINI_CANDIDATE_MODEL
 
         def _make_five_items(compliance_threshold: float = 80.0) -> list[CriteriaItem]:
             return [
@@ -319,21 +326,21 @@ async def run_seed(verbose: bool = True) -> dict:
                 db.add_all([c1, c2, c3])
                 published_criteria[slug] = c2
 
-                p1 = PromptVersion(organization_id=org.id, name="VeriDesk Banking Auditor", version_number=1, status=ConfigStatus.ARCHIVED.value, system_prompt="Audit retail banking support conversations.", rubric_template="Score 0-100 across criteria.", model_preference="gemini-2.5-flash")
-                p2 = PromptVersion(organization_id=org.id, name="VeriDesk Banking Auditor", version_number=2, status=ConfigStatus.PUBLISHED.value, system_prompt="Audit banking conversations strictly against retrieved KB chunks. Flag CVV/PIN/OTP requests immediately.", rubric_template="Verify every agent claim individually before scoring criteria.", model_preference="gemini-2.5-flash", published_at=now)
-                p3 = PromptVersion(organization_id=org.id, name="VeriDesk Banking Auditor", version_number=3, status=ConfigStatus.DRAFT.value, system_prompt="Candidate cost-optimized banking audit prompt.", rubric_template="Verify compliance and score criteria concisely.", model_preference="gemini-2.5-flash-lite")
+                p1 = PromptVersion(organization_id=org.id, name="VeriDesk Banking Auditor", version_number=1, status=ConfigStatus.ARCHIVED.value, system_prompt="Audit retail banking support conversations.", rubric_template="Score 0-100 across criteria.", model_preference=baseline_model)
+                p2 = PromptVersion(organization_id=org.id, name="VeriDesk Banking Auditor", version_number=2, status=ConfigStatus.PUBLISHED.value, system_prompt="Audit banking conversations strictly against retrieved KB chunks. Flag CVV/PIN/OTP requests immediately.", rubric_template="Verify every agent claim individually before scoring criteria.", model_preference=baseline_model, published_at=now)
+                p3 = PromptVersion(organization_id=org.id, name="VeriDesk Banking Auditor", version_number=3, status=ConfigStatus.DRAFT.value, system_prompt="Candidate cost-optimized banking audit prompt.", rubric_template="Verify compliance and score criteria concisely.", model_preference=candidate_model)
                 db.add_all([p1, p2, p3])
                 published_prompts[slug] = p2
             elif slug == "vaultline-commercial-bank":
                 c = CriteriaSet(organization_id=org.id, name="VaultLine Treasury Rubric", version_number=1, status=ConfigStatus.PUBLISHED.value, pass_threshold=78.0, description="Commercial wire, dual-control, and KYB rubric", published_at=now, items=_make_five_items(80.0))
-                p = PromptVersion(organization_id=org.id, name="VaultLine Commercial Auditor", version_number=1, status=ConfigStatus.PUBLISHED.value, system_prompt="Audit commercial banking support against dual-control, R29, and KYB policies.", rubric_template="Verify commercial claims strictly.", model_preference="gemini-2.5-flash", published_at=now)
+                p = PromptVersion(organization_id=org.id, name="VaultLine Commercial Auditor", version_number=1, status=ConfigStatus.PUBLISHED.value, system_prompt="Audit commercial banking support against dual-control, R29, and KYB policies.", rubric_template="Verify commercial claims strictly.", model_preference=baseline_model, published_at=now)
                 db.add_all([c, p])
                 published_criteria[slug] = c
                 published_prompts[slug] = p
             else:
                 c1 = CriteriaSet(organization_id=org.id, name="ClearBridge Servicing Rubric", version_number=1, status=ConfigStatus.PUBLISHED.value, pass_threshold=75.0, description="Card disputes, hardship, and fair collections rubric", published_at=now, items=_make_five_items(80.0))
                 c2 = CriteriaSet(organization_id=org.id, name="ClearBridge Servicing Rubric", version_number=2, status=ConfigStatus.DRAFT.value, pass_threshold=78.0, description="Updated hardship verification draft", items=_make_five_items(82.0))
-                p = PromptVersion(organization_id=org.id, name="ClearBridge Lending Auditor", version_number=1, status=ConfigStatus.PUBLISHED.value, system_prompt="Audit card & personal loan conversations against fair servicing rules.", rubric_template="Verify every claim strictly.", model_preference="gemini-2.5-flash", published_at=now)
+                p = PromptVersion(organization_id=org.id, name="ClearBridge Lending Auditor", version_number=1, status=ConfigStatus.PUBLISHED.value, system_prompt="Audit card & personal loan conversations against fair servicing rules.", rubric_template="Verify every claim strictly.", model_preference=baseline_model, published_at=now)
                 db.add_all([c1, c2, p])
                 published_criteria[slug] = c1
                 published_prompts[slug] = p
@@ -386,7 +393,7 @@ async def run_seed(verbose: bool = True) -> dict:
         await db.commit()
 
         # 6. Evaluations (36 total: 20 Aurelia, 8 VaultLine, 8 ClearBridge) + 14 Human Reviews
-        orchestrator = QAOrchestratorAgent()
+        orchestrator = QAOrchestratorAgent(llm_provider=MockGeminiProvider())
         eval_targets = {
             "aurelia-digital-bank": 20,
             "vaultline-commercial-bank": 8,
@@ -414,9 +421,9 @@ async def run_seed(verbose: bool = True) -> dict:
                     for t in sorted(conv.turns, key=lambda x: x.turn_index)
                 ]
                 model_choice = (
-                    "gemini-2.5-flash-lite"
+                    candidate_model
                     if (slug == "aurelia-digital-bank" and idx >= 15)
-                    else "gemini-2.5-flash"
+                    else baseline_model
                 )
                 evaluation, _exec, _ = await orchestrator.execute(
                     db,
@@ -509,9 +516,9 @@ async def run_seed(verbose: bool = True) -> dict:
             organization_id=aurelia.id,
             dataset=ds,
             cases=cases,
-            name="Baseline (2.5-flash) vs Cost-Saver (2.5-flash-lite) Gate",
-            baseline_model="gemini-2.5-flash",
-            candidate_model="gemini-2.5-flash-lite",
+            name=f"Baseline ({baseline_model}) vs Cost-Saver ({candidate_model}) Gate",
+            baseline_model=baseline_model,
+            candidate_model=candidate_model,
             prompt_version=published_prompts["aurelia-digital-bank"],
             criteria_set=published_criteria["aurelia-digital-bank"],
             thresholds=GateThresholdsIn(
@@ -520,6 +527,7 @@ async def run_seed(verbose: bool = True) -> dict:
                 max_score_mae=15.0,
                 min_human_agreement=0.80,
             ),
+            orchestrator=orchestrator,
         )
 
     summary = {

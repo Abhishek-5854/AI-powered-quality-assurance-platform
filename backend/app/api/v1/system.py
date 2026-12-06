@@ -20,19 +20,13 @@ async def get_configured_models(
     if mode == "bedrock":
         baseline = settings.BEDROCK_BASELINE_MODEL
         candidate = settings.BEDROCK_CANDIDATE_MODEL
-        models = list(
-            dict.fromkeys(
-                [
-                    baseline,
-                    candidate,
-                    "amazon.nova-pro-v1:0",
-                ]
-            )
-        )
+        configured = [m.strip() for m in settings.BEDROCK_AVAILABLE_MODELS.split(",") if m.strip()]
+        models = list(dict.fromkeys([baseline, candidate, settings.BEDROCK_FALLBACK_MODEL, *configured]))
     else:
         baseline = settings.GEMINI_BASELINE_MODEL
         candidate = settings.GEMINI_CANDIDATE_MODEL
-        models = list(dict.fromkeys([baseline, candidate]))
+        configured = [m.strip() for m in settings.GEMINI_AVAILABLE_MODELS.split(",") if m.strip()]
+        models = list(dict.fromkeys([baseline, candidate, settings.GEMINI_FALLBACK_MODEL, *configured]))
 
     return {
         "provider_mode": mode,

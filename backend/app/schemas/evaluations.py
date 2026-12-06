@@ -180,6 +180,7 @@ class RegressionRunRequest(BaseModel):
     baseline_model: str = Field(default="gemini-2.5-flash", max_length=80)
     candidate_model: str = Field(default="gemini-2.5-flash-lite", max_length=80)
     prompt_version_id: str | None = None
+    candidate_prompt_version_id: str | None = None
     criteria_set_id: str | None = None
     gate_thresholds: GateThresholdsIn = Field(default_factory=GateThresholdsIn)
 

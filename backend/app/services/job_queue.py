@@ -78,7 +78,17 @@ async def resolve_eval_configs(
         )
 
     settings = get_settings()
-    chosen_model = model_name or prompt.model_preference or settings.GEMINI_BASELINE_MODEL
+    if model_name:
+        chosen_model = model_name
+    elif settings.AI_PROVIDER_MODE.lower() == "bedrock":
+        pref = prompt.model_preference or ""
+        chosen_model = (
+            settings.BEDROCK_BASELINE_MODEL
+            if (not pref or pref.startswith("gemini-"))
+            else pref
+        )
+    else:
+        chosen_model = prompt.model_preference or settings.GEMINI_BASELINE_MODEL
     return prompt, criteria, chosen_model
 
 

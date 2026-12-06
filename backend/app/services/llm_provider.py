@@ -253,6 +253,11 @@ class GeminiProvider(LLMProvider):
         return parsed, meta  # type: ignore[return-value]
 
 
+def _is_cost_saver_model(model_name: str) -> bool:
+    m = model_name.lower()
+    return bool(re.search(r"(flash-lite|micro|\bmini\b)", m))
+
+
 class MockGeminiProvider(LLMProvider):
     """Deterministic, banking-aware mock provider for pytest, offline demos, and regression tests."""
 
@@ -352,7 +357,7 @@ class MockGeminiProvider(LLMProvider):
                 )
             )
 
-        is_lite = "lite" in model_name.lower()
+        is_lite = _is_cost_saver_model(model_name)
         in_tok = max(180, len(wrapped_transcript) // (5 if is_lite else 4))
         out_tok = 65 * len(claims) if is_lite else 95 * len(claims)
         return ExtractedClaimsPayload(claims=claims), LLMCallMeta(
@@ -378,8 +383,8 @@ class MockGeminiProvider(LLMProvider):
             raise LLMProviderError("Simulated upstream provider timeout / outage.")
 
         repair_retried = "[SIMULATE_MALFORMED_JSON_ONCE]" in full_text
-        is_lite = "lite" in model_name.lower()
-        # Simulate flash-lite's lower recall on subtle policy violations (central regression scenario)
+        is_lite = _is_cost_saver_model(model_name)
+        # Simulate cost-saver model's lower recall on subtle policy violations (central regression scenario)
         all_hits = []
         claim_verifications: list[ClaimVerificationSchema] = []
         has_violation = False

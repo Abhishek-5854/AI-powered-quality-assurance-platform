@@ -320,18 +320,34 @@ async def test_regression_gate_blocks_cheaper_model_missing_policy_violations(
     assert promo_fail.status_code == 409
 
     # Control run: baseline vs baseline passes gate and CAN be promoted
+    cand_pv = PromptVersion(
+        organization_id=env["org"].id,
+        name="Banking QA Prompt",
+        version_number=2,
+        status=ConfigStatus.DRAFT.value,
+        system_prompt="Strict v2 banking audit prompt.",
+        rubric_template="Score each criterion and cite KB chunks.",
+        model_preference="gemini-2.5-flash",
+    )
+    db_session.add(cand_pv)
+    await db_session.commit()
+
     pass_run = await client.post(
         "/api/v1/regression/run",
         headers=env["qm_hdr"],
         json={
             "dataset_id": ds_id,
-            "name": "Baseline Self-Gate",
+            "name": "Baseline vs Candidate Prompt v2 Gate",
             "baseline_model": "gemini-2.5-flash",
             "candidate_model": "gemini-2.5-flash",
+            "prompt_version_id": env["pv"].id,
+            "candidate_prompt_version_id": cand_pv.id,
         },
     )
     assert pass_run.status_code == 201
     assert pass_run.json()["gate_passed"] is True
+    assert pass_run.json()["baseline_metrics"]["prompt_version_number"] == 1
+    assert pass_run.json()["candidate_metrics"]["prompt_version_number"] == 2
     promo_ok = await client.post(
         f"/api/v1/regression/runs/{pass_run.json()['id']}/promote", headers=env["qm_hdr"]
     )

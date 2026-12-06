@@ -54,6 +54,7 @@ class Settings(BaseSettings):
     GEMINI_TIMEOUT_SECONDS: float = 30.0
     GEMINI_MAX_RETRIES: int = 3
     GEMINI_FALLBACK_MODEL: str = "gemini-2.5-flash-lite"
+    GEMINI_AVAILABLE_MODELS: str = "gemini-2.5-flash,gemini-2.5-flash-lite"
 
     # AWS Bedrock Runtime Bearer Token (API Key)
     AWS_REGION: str = "us-east-1"
@@ -61,6 +62,7 @@ class Settings(BaseSettings):
     BEDROCK_BASELINE_MODEL: str = "amazon.nova-lite-v1:0"
     BEDROCK_CANDIDATE_MODEL: str = "amazon.nova-micro-v1:0"
     BEDROCK_FALLBACK_MODEL: str = "amazon.nova-micro-v1:0"
+    BEDROCK_AVAILABLE_MODELS: str = "amazon.nova-lite-v1:0,amazon.nova-micro-v1:0,amazon.nova-pro-v1:0"
     EMBEDDING_DIMENSION: int = 768
 
     # RAG & Worker

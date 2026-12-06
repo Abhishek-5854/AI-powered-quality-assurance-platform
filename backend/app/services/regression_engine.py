@@ -69,12 +69,15 @@ async def execute_regression_benchmark(
     baseline_model: str,
     candidate_model: str,
     prompt_version: PromptVersion,
+    candidate_prompt_version: PromptVersion | None = None,
     criteria_set: CriteriaSet,
     thresholds: GateThresholdsIn,
     created_by: str | None = None,
+    orchestrator: QAOrchestratorAgent | None = None,
 ) -> RegressionRun:
-    """Run baseline vs candidate models over isolated reference cases and evaluate promotion gates."""
+    """Run baseline vs candidate models/prompts over isolated reference cases and evaluate promotion gates."""
     await db.refresh(criteria_set, attribute_names=["items"])
+    cand_prompt = candidate_prompt_version or prompt_version
 
     run = RegressionRun(
         organization_id=organization_id,
@@ -90,7 +93,7 @@ async def execute_regression_benchmark(
     db.add(run)
     await db.flush()
 
-    orchestrator = QAOrchestratorAgent()
+    orchestrator = orchestrator or QAOrchestratorAgent()
     baseline_records: list[dict] = []
     candidate_records: list[dict] = []
     case_results: list[dict] = []
@@ -110,7 +113,7 @@ async def execute_regression_benchmark(
             db,
             organization_id=organization_id,
             turns=case.transcript_turns,
-            prompt_version=prompt_version,
+            prompt_version=cand_prompt,
             criteria_set=criteria_set,
             model_name=candidate_model,
             regression_run_id=run.id,
@@ -185,7 +188,9 @@ async def execute_regression_benchmark(
         )
 
     base_metrics = _compute_metrics(baseline_records)
+    base_metrics["prompt_version_number"] = prompt_version.version_number
     cand_metrics = _compute_metrics(candidate_records)
+    cand_metrics["prompt_version_number"] = cand_prompt.version_number
 
     failures: list[str] = []
     if cand_metrics["accuracy"] < thresholds.min_accuracy:

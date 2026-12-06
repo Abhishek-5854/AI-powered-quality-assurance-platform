@@ -182,7 +182,9 @@ class QAOrchestratorAgent:
 
             elapsed_ms = int((time.perf_counter() - total_start) * 1000)
             if active_provider_name == "mock":
-                elapsed_ms = max(elapsed_ms, 340 if "lite" in active_model_used.lower() else 890)
+                m_lower = active_model_used.lower()
+                is_saver = "flash-lite" in m_lower or "micro" in m_lower or "-mini" in m_lower
+                elapsed_ms = max(elapsed_ms, 340 if is_saver else 890)
             est_cost = compute_estimated_cost_usd(
                 active_model_used, total_in_tokens, total_out_tokens
             )
