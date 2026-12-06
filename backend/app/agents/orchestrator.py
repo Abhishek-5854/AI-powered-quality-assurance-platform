@@ -53,6 +53,7 @@ class QAOrchestratorAgent:
     ) -> tuple[Evaluation | None, EvaluationExecution, dict]:
         """Run all 4 specialist subagents + deterministic Python scorer and log execution."""
         settings = get_settings()
+        prompt_version_id = prompt_version.id
         trace_id = str(uuid.uuid4())
         stage_logs: list[dict] = []
         total_start = time.perf_counter()
@@ -195,7 +196,7 @@ class QAOrchestratorAgent:
                 trace_id=trace_id,
                 provider=active_provider_name,
                 model_name=active_model_used,
-                prompt_version_id=prompt_version.id,
+                prompt_version_id=prompt_version_id,
                 status="success",
                 latency_ms=elapsed_ms,
                 input_tokens=total_in_tokens,
@@ -214,7 +215,7 @@ class QAOrchestratorAgent:
                     organization_id=organization_id,
                     conversation_id=conversation_id,
                     job_id=job_id,
-                    prompt_version_id=prompt_version.id,
+                    prompt_version_id=prompt_version_id,
                     criteria_set_id=criteria_set.id,
                     criteria_snapshot=det_score.criteria_snapshot,
                     provider=active_provider_name,
@@ -284,6 +285,7 @@ class QAOrchestratorAgent:
             return evaluation, execution, summary_payload
 
         except (LLMProviderError, Exception) as exc:
+            await db.rollback()
             elapsed_ms = int((time.perf_counter() - total_start) * 1000)
             stage_logs.append(
                 {
@@ -300,7 +302,7 @@ class QAOrchestratorAgent:
                 trace_id=trace_id,
                 provider=active_provider_name,
                 model_name=active_model_used,
-                prompt_version_id=prompt_version.id,
+                prompt_version_id=prompt_version_id,
                 status="failed",
                 latency_ms=elapsed_ms,
                 input_tokens=total_in_tokens,

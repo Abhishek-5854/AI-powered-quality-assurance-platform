@@ -2,7 +2,6 @@
 
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
-from sqlalchemy.orm import selectinload
 
 from app.agents.orchestrator import QAOrchestratorAgent
 from app.models.configuration import CriteriaSet, PromptVersion
@@ -91,7 +90,8 @@ async def execute_regression_benchmark(
         created_by=created_by,
     )
     db.add(run)
-    await db.flush()
+    await db.commit()
+    run_id = run.id
 
     orchestrator = orchestrator or QAOrchestratorAgent()
     baseline_records: list[dict] = []
@@ -106,7 +106,7 @@ async def execute_regression_benchmark(
             prompt_version=prompt_version,
             criteria_set=criteria_set,
             model_name=baseline_model,
-            regression_run_id=run.id,
+            regression_run_id=run_id,
             persist_evaluation=False,
         )
         _, _, cand_out = await orchestrator.execute(
@@ -116,7 +116,7 @@ async def execute_regression_benchmark(
             prompt_version=cand_prompt,
             criteria_set=criteria_set,
             model_name=candidate_model,
-            regression_run_id=run.id,
+            regression_run_id=run_id,
             persist_evaluation=False,
         )
 
@@ -227,9 +227,7 @@ async def execute_regression_benchmark(
     # Re-fetch run cleanly in case inner commits detached
     refreshed = (
         await db.execute(
-            select(RegressionRun)
-            .options(selectinload(RegressionRun.organization) if hasattr(RegressionRun, "organization") else selectinload("*"))
-            .where(RegressionRun.id == run.id)
+            select(RegressionRun).where(RegressionRun.id == run_id)
         )
     ).scalar_one_or_none()
     target = refreshed or run

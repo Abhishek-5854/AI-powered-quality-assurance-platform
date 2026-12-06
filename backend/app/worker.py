@@ -27,6 +27,7 @@ async def process_one_job(
     job = await claim_next_job(db, worker_id, organization_id=organization_id)
     if not job:
         return None
+    job_id = job.id
 
     # Re-check cancellation flag before invoking LLM
     await db.refresh(job)
@@ -47,12 +48,12 @@ async def process_one_job(
             prompt_version_id=job.prompt_version_id,
             criteria_set_id=job.criteria_set_id,
             model_name=job.model_name,
-            job_id=job.id,
+            job_id=job_id,
         )
 
         # Honor late cancel request before finalizing
         refreshed = (
-            await db.execute(select(EvaluationJob).where(EvaluationJob.id == job.id))
+            await db.execute(select(EvaluationJob).where(EvaluationJob.id == job_id))
         ).scalar_one()
         if refreshed.cancel_requested:
             refreshed.status = JobStatus.CANCELLED.value
@@ -67,8 +68,9 @@ async def process_one_job(
         return refreshed
 
     except Exception as exc:
+        await db.rollback()
         refreshed = (
-            await db.execute(select(EvaluationJob).where(EvaluationJob.id == job.id))
+            await db.execute(select(EvaluationJob).where(EvaluationJob.id == job_id))
         ).scalar_one_or_none()
         if not refreshed:
             return None

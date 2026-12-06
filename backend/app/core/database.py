@@ -27,7 +27,8 @@ def _configure_sqlite_pragmas(engine: AsyncEngine) -> None:
         cursor = dbapi_connection.cursor()
         cursor.execute("PRAGMA foreign_keys=ON;")
         cursor.execute("PRAGMA journal_mode=WAL;")
-        cursor.execute("PRAGMA busy_timeout=5000;")
+        cursor.execute("PRAGMA synchronous=NORMAL;")
+        cursor.execute("PRAGMA busy_timeout=30000;")
         cursor.close()
 
 
@@ -42,7 +43,7 @@ def build_engine(database_url: str | None = None) -> AsyncEngine:
         "future": True,
     }
     if is_sqlite:
-        kwargs["connect_args"] = {"check_same_thread": False}
+        kwargs["connect_args"] = {"check_same_thread": False, "timeout": 30.0}
     else:
         kwargs["pool_pre_ping"] = True
         kwargs["pool_size"] = 10

@@ -608,6 +608,7 @@ class BedrockProvider(LLMProvider):
         schema_json = json.dumps(schema_cls.model_json_schema(), indent=2)
         strict_system = (
             f"{system_instruction}\n\n"
+            "Keep explanations concise (1-2 sentences each) so the complete JSON fits cleanly.\n"
             f"Respond ONLY with valid JSON conforming to this JSON Schema:\n{schema_json}"
         )
 
@@ -636,7 +637,7 @@ class BedrockProvider(LLMProvider):
                         body = {
                             "system": [{"text": strict_system}],
                             "messages": [{"role": "user", "content": [{"text": prompt}]}],
-                            "inferenceConfig": {"temperature": 0.1, "maxTokens": 2048},
+                            "inferenceConfig": {"temperature": 0.1, "maxTokens": 4096},
                         }
                         resp = await client.post(url, headers=headers, json=body)
                         if resp.status_code in {429, 500, 502, 503, 504}:
@@ -674,7 +675,7 @@ class BedrockProvider(LLMProvider):
                                 "messages": [
                                     {"role": "user", "content": [{"text": repair_prompt}]}
                                 ],
-                                "inferenceConfig": {"temperature": 0.0, "maxTokens": 2048},
+                                "inferenceConfig": {"temperature": 0.0, "maxTokens": 4096},
                             }
                             rep_resp = await client.post(url, headers=headers, json=repair_body)
                             rep_resp.raise_for_status()
